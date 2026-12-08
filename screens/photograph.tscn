@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/tumba_blizhe_ramka_af82e6a.jpg" id="r1"]
+
+[node name="photograph" type="Node2D"]
+metadata/figma_node = "472:13"
+
+[node name="tumba_blizhe_ramka_1_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false

@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/phone_350a120.webp" id="r1"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r2"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r3"]
+[ext_resource type="Texture2D" path="res://art/shape_2dbdc98564fa.svg" id="r4"]
+[ext_resource type="FontFile" path="res://fonts/device_text.ttf" id="r5"]
+[ext_resource type="Texture2D" path="res://art/shape_85667b9dd77d.svg" id="r6"]
+
+[node name="phone_entries_two" type="Node2D"]
+metadata/figma_node = "586:300"
+
+[node name="phone_2_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+region_enabled = true
+region_rect = Rect2(0.316, 0, 999.367, 2500)
+region_filter_clip_enabled = true
+transform = Transform2D(0.6324, 0, 0, 0.6324, 0, 97)
+
+[node name="entries_1" type="Node2D" parent="."]
+script = ExtResource("r2")
+text = "Entries"
+design_text = "Entries"
+font = ExtResource("r3")
+ink = Color(0.28082, 0.51058, 0.42285, 1)
+line_width = 97
+type_size = 32
+glyph_layout = PackedFloat32Array(69, 0, 24.728, 32, 110, 18.031, 24.728, 32, 116, 29.406, 24.728, 32, 114, 41.812, 24.728, 32, 105, 55.938, 24.728, 32, 101, 61.25, 24.728, 32, 115, 75.344, 24.728, 32)
+transform = Transform2D(1, 0, 0, 1, 258, 342)
+
+[node name="line_3_2" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0, -1, 1, 0, 153, 687)
+
+[node name="back_3" type="Node2D" parent="."]
+script = ExtResource("r2")
+text = "Back"
+design_text = "Back"
+font = ExtResource("r5")
+ink = Color(0.28082, 0.51058, 0.42285, 1)
+line_width = 48
+type_size = 24
+glyph_layout = PackedFloat32Array(66, 0, 23.9, 24, 97, 12, 23.9, 24, 99, 24, 23.9, 24, 107, 36, 23.9, 24)
+transform = Transform2D(1, 0, 0, 1, 183, 662)
+
+[node name="line_4_4" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+visible = false
+transform = Transform2D(0, -1, 1, 0, 153, 687)
+
+[node name="back_5" type="Node2D" parent="."]
+script = ExtResource("r2")
+text = "Back"
+design_text = "Back"
+font = ExtResource("r5")
+ink = Color(0.5451, 0.76078, 0.67843, 1)
+line_width = 48
+type_size = 24
+glyph_layout = PackedFloat32Array(66, 0, 23.9, 24, 97, 12, 23.9, 24, 99, 24, 23.9, 24, 107, 36, 23.9, 24)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 183, 662)
+
+[node name="find_a_key_living_room_6" type="Node2D" parent="."]
+script = ExtResource("r2")
+text = "Find a key living room"
+design_text = "Find a key living room"
+font = ExtResource("r5")
+ink = Color(0.28082, 0.51058, 0.42285, 1)
+line_width = 301
+type_size = 24
+glyph_layout = PackedFloat32Array(70, 0, 27.9, 24, 105, 12, 27.9, 24, 110, 24, 27.9, 24, 100, 36, 27.9, 24, 32, 48, 27.9, 24, 97, 54, 27.9, 24, 32, 66, 27.9, 24, 107, 72, 27.9, 24, 101, 84, 27.9, 24, 121, 96, 27.9, 24, 32, 108, 27.9, 24, 108, 114, 27.9, 24, 105, 126, 27.9, 24, 118, 138, 27.9, 24, 105, 150, 27.9, 24, 110, 162, 27.9, 24, 103, 174, 27.9, 24, 32, 186, 27.9, 24, 114, 192, 27.9, 24, 111, 204, 27.9, 24, 111, 216, 27.9, 24, 109, 228, 27.9, 24)
+transform = Transform2D(1, 0, 0, 1, 155.00098, 398)

@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/kuhnya_sceny_okno_8601252.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/kuhnya_sceny_sh_torva_4b4b933.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/texture_1_f27b81a.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/knopka_da_i_net_e3b1d50.webp" id="r4"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r5"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r6"]
+[ext_resource type="Texture2D" path="res://art/knopka_da_i_net_ds_jh_9886882.webp" id="r7"]
+[ext_resource type="FontFile" path="res://fonts/device_text.ttf" id="r8"]
+
+[node name="window_choice" type="Node2D"]
+metadata/figma_node = "572:390"
+
+[node name="frame_41_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(1, 1, 1, 1)
+
+[node name="kuhnya_sceny_okno_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="kuhnya_sceny_sh_torva_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+
+[node name="kuhnya_sceny_sh_torva_2_3" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+transform = Transform2D(-1, 0, 0, 1, 1921, 0)
+
+[node name="texture_1_1_4" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+modulate = Color(1, 1, 1, 0.5)
+
+[node name="knopka_da_i_net_1_5" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 1090, 506)
+
+[node name="text_6" type="Node2D" parent="."]
+script = ExtResource("r5")
+text = "Nope"
+design_text = "Nope"
+font = ExtResource("r6")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(78, 5.498, 61.82, 80, 111, 68.466, 61.82, 80, 112, 98.076, 61.82, 80, 101, 129.951, 61.82, 80)
+transform = Transform2D(1, 0, 0, 1, 1286, 573)
+
+[node name="knopka_da_i_net_1_7" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 1090, 506)
+
+[node name="knopka_da_i_net_1_8" type="Sprite2D" parent="."]
+texture = ExtResource("r7")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 1090, 506)
+
+[node name="text_9" type="Node2D" parent="."]
+script = ExtResource("r5")
+text = "Nope"
+design_text = "Nope"
+font = ExtResource("r6")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(78, 5.498, 61.82, 80, 111, 68.466, 61.82, 80, 112, 98.076, 61.82, 80, 101, 129.951, 61.82, 80)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 1286, 573)
+
+[node name="knopka_da_i_net_1_10" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 230, 506)
+
+[node name="text_11" type="Node2D" parent="."]
+script = ExtResource("r5")
+text = "Sure"
+design_text = "Sure"
+font = ExtResource("r6")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(83, 3.076, 61.82, 80, 117, 60.107, 61.82, 80, 114, 97.06, 61.82, 80, 101, 132.373, 61.82, 80)
+transform = Transform2D(1, 0, 0, 1, 426, 573)
+
+[node name="knopka_da_i_net_1_12" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 230, 506)
+
+[node name="knopka_da_i_net_1_13" type="Sprite2D" parent="."]
+texture = ExtResource("r7")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 230, 506)
+
+[node name="text_14" type="Node2D" parent="."]
+script = ExtResource("r5")
+text = "Sure"
+design_text = "Sure"
+font = ExtResource("r6")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(83, 3.076, 61.82, 80, 117, 60.107, 61.82, 80, 114, 97.06, 61.82, 80, 101, 132.373, 61.82, 80)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 426, 573)
+
+[node name="want_to_see_the_view_from_the_window_15" type="Node2D" parent="."]
+script = ExtResource("r5")
+text = "Want to see the view from the window?"
+design_text = "Want to see the view from the window?"
+font = ExtResource("r8")
+ink = Color(1, 1, 1, 1)
+line_width = 1072
+type_size = 64
+glyph_layout = PackedFloat32Array(87, 0, 63.9, 64, 97, 32, 63.9, 64, 110, 64, 63.9, 64, 116, 96, 63.9, 64, 32, 128, 63.9, 64, 116, 144, 63.9, 64, 111, 176, 63.9, 64, 32, 208, 63.9, 64, 115, 224, 63.9, 64, 101, 256, 63.9, 64, 101, 288, 63.9, 64, 32, 320, 63.9, 64, 116, 336, 63.9, 64, 104, 368, 63.9, 64, 101, 400, 63.9, 64, 32, 432, 63.9, 64, 118, 448, 63.9, 64, 105, 480, 63.9, 64, 101, 512, 63.9, 64, 119, 544, 63.9, 64, 32, 576, 63.9, 64, 102, 592, 63.9, 64, 114, 624, 63.9, 64, 111, 656, 63.9, 64, 109, 688, 63.9, 64, 32, 720, 63.9, 64, 116, 736, 63.9, 64, 104, 768, 63.9, 64, 101, 800, 63.9, 64, 32, 832, 63.9, 64, 119, 848, 63.9, 64, 105, 880, 63.9, 64, 110, 912, 63.9, 64, 100, 944, 63.9, 64, 111, 976, 63.9, 64, 119, 1008, 63.9, 64, 63, 1040, 63.9, 64)
+transform = Transform2D(1, 0, 0, 1, 424, 351)

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/lettering.gd" id="r1"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r2"]
+
+[node name="sweet_nightmare" type="Node2D"]
+metadata/figma_node = "574:88"
+
+[node name="days_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(0, 0, 0, 1)
+
+[node name="sweet_nightmare_1" type="Node2D" parent="."]
+script = ExtResource("r1")
+text = "Sweet Nightmare"
+design_text = "Sweet Nightmare"
+font = ExtResource("r2")
+ink = Color(1, 1, 1, 1)
+line_width = 650
+type_size = 96
+glyph_layout = PackedFloat32Array(83, 0, 74.184, 96, 119, 68.438, 74.184, 96, 101, 123.562, 74.184, 96, 101, 165.844, 74.184, 96, 116, 208.125, 74.184, 96, 32, 245.344, 74.184, 96, 78, 269.344, 74.184, 96, 105, 344.906, 74.184, 96, 103, 360.844, 74.184, 96, 104, 405.656, 74.184, 96, 116, 443.531, 74.184, 96, 109, 480.75, 74.184, 96, 97, 521.531, 74.184, 96, 114, 564.938, 74.184, 96, 101, 607.312, 74.184, 96)
+transform = Transform2D(1, 0, 0, 1, 635, 485)

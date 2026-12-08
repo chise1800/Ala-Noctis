@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_kuhnya_holodil_nik_1a69f24.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/rooms_kuhnya_stol_1f6911a.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/shape_75c4629aeec4.svg" id="r3"]
+[ext_resource type="SpriteFrames" path="res://art/eye_blink.tres" id="r4"]
+[ext_resource type="Texture2D" path="res://art/shape_4aa5dae713b5.svg" id="r5"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r6"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r7"]
+
+[node name="frame_586_418" type="Node2D"]
+metadata/figma_node = "586:418"
+
+[node name="frame_59_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(1, 1, 1, 1)
+
+[node name="rooms_kuhnya_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="rooms_kuhnya_stol_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+
+[node name="ellipse_1_3" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 1236.23483, 234.23547)
+
+[node name="eye_vvv_1_4" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("r4")
+animation = &"inspect"
+autoplay = &"inspect"
+centered = false
+transform = Transform2D(0.07404, 0, 0, 0.07404, 1228, 226)
+
+[node name="ellipse_4_5" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 1264.23529, 258.35294)
+
+[node name="mobile_close_3_6" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 872)
+
+[node name="ikonka_portreta_nejtral_no_3_7" type="Sprite2D" parent="."]
+texture = ExtResource("r7")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 879)
+
+[node name="rectangle_34_8" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(0.02299, 0.03429, 0.24904, 0.5)

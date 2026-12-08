@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/lettering.gd" id="r1"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r2"]
+
+[node name="day_two" type="Node2D"]
+metadata/figma_node = "584:266"
+
+[node name="days_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(0, 0, 0, 1)
+
+[node name="day_2_1" type="Node2D" parent="."]
+script = ExtResource("r1")
+text = "DAY 2"
+design_text = "DAY 2"
+font = ExtResource("r2")
+ink = Color(1, 1, 1, 1)
+line_width = 298
+type_size = 128
+glyph_layout = PackedFloat32Array(68, 0, 99.412, 128, 65, 66, 99.412, 128, 89, 123.875, 99.412, 128, 32, 202.875, 99.412, 128, 50, 234.875, 99.412, 128)
+transform = Transform2D(1, 0, 0, 1, 812, 479)

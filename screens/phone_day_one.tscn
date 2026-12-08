@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/phone_350a120.webp" id="r1"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r2"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r3"]
+
+[node name="phone_day_one" type="Node2D"]
+metadata/figma_node = "560:701"
+
+[node name="phone_2_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+region_enabled = true
+region_rect = Rect2(0.316, 0, 999.367, 2500)
+region_filter_clip_enabled = true
+transform = Transform2D(0.6324, 0, 0, 0.6324, 0, 97)
+
+[node name="text_1" type="Node2D" parent="."]
+script = ExtResource("r2")
+text = "Status"
+design_text = "Status"
+font = ExtResource("r3")
+ink = Color(0.28082, 0.51058, 0.42285, 1)
+line_width = 135
+type_size = 48
+glyph_layout = PackedFloat32Array(83, 0, 37.092, 48, 116, 34.219, 37.092, 48, 97, 52.828, 37.092, 48, 116, 74.531, 37.092, 48, 117, 93.141, 37.092, 48, 115, 115.312, 37.092, 48)
+transform = Transform2D(1, 0, 0, 1, 153.26542, 362.8)
+
+[node name="rectangle_18_2" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 313, 0, 313, 72, 0, 72)
+color = Color(0.28082, 0.51058, 0.42285, 1)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 148, 350)
+
+[node name="text_3" type="Node2D" parent="."]
+script = ExtResource("r2")
+text = "Status"
+design_text = "Status"
+font = ExtResource("r3")
+ink = Color(0.5451, 0.76078, 0.67843, 1)
+line_width = 135
+type_size = 48
+glyph_layout = PackedFloat32Array(83, 0, 37.092, 48, 116, 34.219, 37.092, 48, 97, 52.828, 37.092, 48, 116, 74.531, 37.092, 48, 117, 93.141, 37.092, 48, 115, 115.312, 37.092, 48)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 153.26542, 362.8)
+
+[node name="text_4" type="Node2D" parent="."]
+script = ExtResource("r2")
+text = "Inventory"
+design_text = "Inventory"
+font = ExtResource("r3")
+ink = Color(0.28082, 0.51058, 0.42285, 1)
+line_width = 159
+type_size = 48
+glyph_layout = PackedFloat32Array(73, 0, 37.092, 48, 110, 9.234, 37.092, 48, 118, 26.297, 37.092, 48, 101, 43.453, 37.092, 48, 110, 64.594, 37.092, 48, 116, 81.656, 37.092, 48, 111, 100.266, 37.092, 48, 114, 118.031, 37.092, 48, 121, 139.219, 37.092, 40)
+transform = Transform2D(1, 0, 0, 1, 153.26542, 448.62222)
+
+[node name="rectangle_18_5" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 313, 0, 313, 71, 0, 71)
+color = Color(0.28082, 0.51058, 0.42285, 1)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 148, 436)
+
+[node name="text_6" type="Node2D" parent="."]
+script = ExtResource("r2")
+text = "Inventory"
+design_text = "Inventory"
+font = ExtResource("r3")
+ink = Color(0.5451, 0.76078, 0.67843, 1)
+line_width = 159
+type_size = 48
+glyph_layout = PackedFloat32Array(73, 0, 37.092, 48, 110, 9.234, 37.092, 48, 118, 26.297, 37.092, 48, 101, 43.453, 37.092, 48, 110, 64.594, 37.092, 48, 116, 81.656, 37.092, 48, 111, 100.266, 37.092, 48, 114, 118.031, 37.092, 48, 121, 139.219, 37.092, 40)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 153.26542, 448.62222)
+
+[node name="text_7" type="Node2D" parent="."]
+script = ExtResource("r2")
+text = "Entries"
+design_text = "Entries"
+font = ExtResource("r3")
+ink = Color(0.28082, 0.51058, 0.42285, 1)
+line_width = 133
+type_size = 48
+glyph_layout = PackedFloat32Array(69, 0, 37.092, 48, 110, 27.047, 37.092, 48, 116, 44.109, 37.092, 48, 114, 62.719, 37.092, 48, 105, 83.906, 37.092, 48, 101, 91.875, 37.092, 48, 115, 113.016, 37.092, 48)
+transform = Transform2D(1, 0, 0, 1, 153.26542, 533.8)
+
+[node name="rectangle_18_8" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 313, 0, 313, 72, 0, 72)
+color = Color(0.28082, 0.51058, 0.42285, 1)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 148, 521)
+
+[node name="text_9" type="Node2D" parent="."]
+script = ExtResource("r2")
+text = "Entries"
+design_text = "Entries"
+font = ExtResource("r3")
+ink = Color(0.5451, 0.76078, 0.67843, 1)
+line_width = 133
+type_size = 48
+glyph_layout = PackedFloat32Array(69, 0, 37.092, 48, 110, 27.047, 37.092, 48, 116, 44.109, 37.092, 48, 114, 62.719, 37.092, 48, 105, 83.906, 37.092, 48, 101, 91.875, 37.092, 48, 115, 113.016, 37.092, 48)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 153.26542, 533.8)

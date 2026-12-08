@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/roomys_c1e6506.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/rooms_tumba_95a761c.jpg" id="r2"]
+[ext_resource type="Texture2D" path="res://art/rooms_table_8f74ca6.jpg" id="r3"]
+[ext_resource type="Texture2D" path="res://art/rooms_9d5f1a1.jpg" id="r4"]
+[ext_resource type="Texture2D" path="res://art/shape_5b825e1d82cd.svg" id="r5"]
+[ext_resource type="SpriteFrames" path="res://art/eye_blink.tres" id="r6"]
+[ext_resource type="Texture2D" path="res://art/animationvvvv_artur_1fe418b.webp" id="r7"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r8"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r9"]
+
+[node name="character_nightstand" type="Node2D"]
+metadata/figma_node = "472:59"
+
+[node name="hud_osnovnij_ekran_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(1, 1, 1, 1)
+
+[node name="roomys_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="rooms_tumba_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+transform = Transform2D(1, 0, 0, 1, -353, 0)
+
+[node name="rooms_tumba_1_3" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(1, 0, 0, 1, -353, 0)
+
+[node name="rooms_tumba_1_4" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(1, 0, 0, 1, -353, 0)
+
+[node name="rooms_tumba_1_5" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(1, 0, 0, 1, -353, 0)
+
+[node name="ellipse_1_6" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 790.72724, 698.72724)
+
+[node name="eye_vvv_1_7" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("r6")
+animation = &"inspect"
+autoplay = &"inspect"
+centered = false
+transform = Transform2D(0.11442, 0, 0, 0.11442, 778, 686)
+
+[node name="animationvvvv_artur_1_8" type="Sprite2D" parent="."]
+texture = ExtResource("r7")
+centered = false
+region_enabled = true
+region_rect = Rect2(0.162, 0, 354.677, 635.41)
+region_filter_clip_enabled = true
+transform = Transform2D(0.79791, 0, 0, 0.79791, 885, 323)
+
+[node name="mobile_close_3_9" type="Sprite2D" parent="."]
+texture = ExtResource("r8")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 855)
+
+[node name="ikonka_portreta_nejtral_no_3_10" type="Sprite2D" parent="."]
+texture = ExtResource("r9")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 862)

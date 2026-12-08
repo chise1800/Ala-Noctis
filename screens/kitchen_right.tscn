@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_kuhnya_0382294.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/rooms_kuhnya_stol_1f6911a.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r4"]
+
+[node name="kitchen_right" type="Node2D"]
+metadata/figma_node = "572:269"
+
+[node name="frame_37_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(0.00673, 0.00673, 0.00673, 1)
+
+[node name="rooms_kuhnya_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+transform = Transform2D(1, 0, 0, 1, -277, 0)
+
+[node name="rooms_kuhnya_stol_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+transform = Transform2D(1, 0, 0, 1, -277, 0)
+
+[node name="mobile_close_3_3" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 872)
+
+[node name="ikonka_portreta_nejtral_no_3_4" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 879)

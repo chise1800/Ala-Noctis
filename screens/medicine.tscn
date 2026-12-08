@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_close_tabl_849f89e.jpg" id="r1"]
+
+[node name="medicine" type="Node2D"]
+metadata/figma_node = "472:14"
+
+[node name="rooms_close_tabl_1_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false

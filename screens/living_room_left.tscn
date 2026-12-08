@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_gostinaya_8697837.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r3"]
+
+[node name="living_room_left" type="Node2D"]
+metadata/figma_node = "601:309"
+
+[node name="rooms_gostinaya_2_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1920, 1080)
+region_filter_clip_enabled = true
+
+[node name="mobile_close_3_1" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 872)
+
+[node name="ikonka_portreta_nejtral_no_3_2" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 879)
+
+[node name="rectangle_34_3" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(0.02299, 0.03429, 0.24904, 0.5)

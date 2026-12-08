@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/tumba_blizhe_ramka_af82e6a.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/tumba_blizhe_a66be6a.jpg" id="r2"]
+[ext_resource type="Texture2D" path="res://art/ramka_dialoga_49f3c43.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/arrow_57ae2fa.webp" id="r4"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r5"]
+[ext_resource type="FontFile" path="res://fonts/dialogue_light.ttf" id="r6"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r7"]
+
+[node name="medicine_declined" type="Node2D"]
+metadata/figma_node = "486:69"
+
+[node name="tumba_blizhe_ramka_1_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="tumba_blizhe_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+
+[node name="ramka_dialoga_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 360, 731)
+
+[node name="arrow_2_3" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_4" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_5" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="not_now_probably_6" type="Node2D" parent="."]
+script = ExtResource("r5")
+text = "Not now... probably."
+design_text = "Not now... probably."
+font = ExtResource("r6")
+ink = Color(1, 1, 1, 1)
+line_width = 1045
+type_size = 28
+glyph_layout = PackedFloat32Array(78, 0, 27.454, 28, 111, 22.312, 27.454, 28, 116, 38.965, 27.454, 28, 32, 50.34, 27.454, 28, 110, 56.984, 27.454, 28, 111, 75.277, 27.454, 28, 119, 91.93, 27.454, 28, 46, 115.391, 27.454, 28, 46, 122.309, 27.454, 28, 46, 129.227, 27.454, 28, 32, 136.145, 27.454, 28, 112, 142.789, 27.454, 28, 114, 160.262, 27.454, 28, 111, 172.867, 27.454, 28, 98, 189.52, 27.454, 28, 97, 206.309, 27.454, 28, 98, 221.895, 27.454, 28, 108, 238.684, 27.454, 28, 121, 247.898, 27.454, 28, 46, 263.922, 27.454, 28)
+transform = Transform2D(1, 0, 0, 1, 426, 851)
+
+[node name="artur_7" type="Node2D" parent="."]
+script = ExtResource("r5")
+text = "Artur"
+design_text = "Artur"
+font = ExtResource("r7")
+ink = Color(1, 1, 1, 1)
+line_width = 105
+type_size = 48
+glyph_layout = PackedFloat32Array(65, 0, 37.092, 48, 114, 21.703, 37.092, 48, 116, 42.891, 37.092, 48, 117, 61.5, 37.092, 48, 114, 83.672, 37.092, 48)
+transform = Transform2D(1, 0, 0, 1, 422, 784)

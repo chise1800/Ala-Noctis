@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/room_tp_nev_s_aceba57.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/tumba_png_4b990df.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r4"]
+
+[node name="bedroom_left" type="Node2D"]
+metadata/figma_node = "560:449"
+
+[node name="room_tp_nev_s_1_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1920, 1080)
+region_filter_clip_enabled = true
+
+[node name="tumba_png_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1920, 1080)
+region_filter_clip_enabled = true
+
+[node name="mobile_close_3_2" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 872)
+
+[node name="ikonka_portreta_nejtral_no_3_3" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 879)

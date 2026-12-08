@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_tumba_95a761c.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/rooms_table_8f74ca6.jpg" id="r2"]
+[ext_resource type="Texture2D" path="res://art/rooms_9d5f1a1.jpg" id="r3"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r4"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r5"]
+[ext_resource type="Texture2D" path="res://art/inventar_50d51cc.webp" id="r6"]
+
+[node name="character_inventory" type="Node2D"]
+metadata/figma_node = "472:101"
+
+[node name="hud_inventar_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(1, 1, 1, 1)
+
+[node name="rooms_tumba_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+transform = Transform2D(1, 0, 0, 1, -353, 0)
+
+[node name="rooms_tumba_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+transform = Transform2D(1, 0, 0, 1, -353, 0)
+
+[node name="rooms_tumba_1_3" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(1, 0, 0, 1, -353, 0)
+
+[node name="rectangle_7_4" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 116, 0, 116, 433, 0, 433)
+color = Color(0.85098, 0.85098, 0.85098, 0.5)
+transform = Transform2D(1, 0, 0, 1, 527, 446)
+
+[node name="mobile_close_3_5" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 855)
+
+[node name="ikonka_portreta_nejtral_no_3_6" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 862)
+
+[node name="rectangle_16_7" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1949, 0, 1949, 1080, 0, 1080)
+color = Color(0, 0, 0, 0.35)
+transform = Transform2D(1, 0, 0, 1, -29, 0)
+
+[node name="inventar_1_8" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+
+[node name="mobile_close_3_9" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.336, 0, 0, 0.336, 630, 736)

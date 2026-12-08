@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_ldthmmmmmmmmmmmmmmmm_83f1cbb.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/tumba_png_4b990df.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r4"]
+[ext_resource type="Texture2D" path="res://art/ramka_dialoga_49f3c43.webp" id="r5"]
+[ext_resource type="Texture2D" path="res://art/arrow_57ae2fa.webp" id="r6"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r7"]
+[ext_resource type="FontFile" path="res://fonts/dialogue_italic.ttf" id="r8"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r9"]
+
+[node name="frame_601_279" type="Node2D"]
+metadata/figma_node = "601:279"
+
+[node name="room_tp_nev_s_1_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+region_enabled = true
+region_rect = Rect2(706.459, 0, 1920, 1080)
+region_filter_clip_enabled = true
+
+[node name="tumba_png_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+region_enabled = true
+region_rect = Rect2(706, 0, 1214, 1080)
+region_filter_clip_enabled = true
+
+[node name="mobile_close_3_2" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 872)
+
+[node name="ikonka_portreta_nejtral_no_3_3" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 879)
+
+[node name="rectangle_34_4" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(0.02299, 0.03429, 0.24904, 0.5)
+
+[node name="ramka_dialoga_1_5" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 360, 731)
+
+[node name="arrow_2_6" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_7" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_8" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="okay_let_s_go_9" type="Node2D" parent="."]
+script = ExtResource("r7")
+text = "Okay... let's go."
+design_text = "Okay... let's go."
+font = ExtResource("r8")
+ink = Color(1, 1, 1, 1)
+line_width = 1045
+type_size = 28
+glyph_layout = PackedFloat32Array(79, 0, 27.454, 28, 107, 18.949, 27.454, 28, 97, 33.578, 27.454, 28, 121, 49.656, 27.454, 28, 46, 64.34, 27.454, 28, 46, 70.574, 27.454, 28, 46, 76.809, 27.454, 28, 32, 83.043, 27.454, 28, 108, 89.688, 27.454, 28, 101, 98, 27.454, 28, 116, 112.383, 27.454, 28, 39, 122.391, 27.454, 28, 115, 129.609, 27.454, 28, 32, 141.504, 27.454, 28, 103, 148.148, 27.454, 28, 111, 163.926, 27.454, 28, 46, 179.594, 27.454, 28)
+transform = Transform2D(1, 0, 0, 1, 426, 851)
+
+[node name="artur_10" type="Node2D" parent="."]
+script = ExtResource("r7")
+text = "Artur"
+design_text = "Artur"
+font = ExtResource("r9")
+ink = Color(1, 1, 1, 1)
+line_width = 105
+type_size = 48
+glyph_layout = PackedFloat32Array(65, 0, 37.092, 48, 114, 21.703, 37.092, 48, 116, 42.891, 37.092, 48, 117, 61.5, 37.092, 48, 114, 83.672, 37.092, 48)
+transform = Transform2D(1, 0, 0, 1, 422, 784)

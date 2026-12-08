@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_close_nety_tabl_svechenie_kartin_dac7140.jpg" id="r1"]
+
+[node name="frame_478_6" type="Node2D"]
+metadata/figma_node = "478:6"
+
+[node name="rooms_close_nety_tabl_svechenie_kartin_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false

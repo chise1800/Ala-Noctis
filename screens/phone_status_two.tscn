@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/phone_350a120.webp" id="r1"]
+[ext_resource type="Texture2D" path="res://art/shape_2dbdc98564fa.svg" id="r2"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r3"]
+[ext_resource type="FontFile" path="res://fonts/device_text.ttf" id="r4"]
+[ext_resource type="Texture2D" path="res://art/shape_85667b9dd77d.svg" id="r5"]
+[ext_resource type="Texture2D" path="res://art/shape_462d45a31221.svg" id="r6"]
+[ext_resource type="Texture2D" path="res://art/shape_0dcd9f97d662.svg" id="r7"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r8"]
+
+[node name="phone_status_two" type="Node2D"]
+metadata/figma_node = "586:285"
+
+[node name="phone_2_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+region_enabled = true
+region_rect = Rect2(0.316, 0, 999.367, 2500)
+region_filter_clip_enabled = true
+transform = Transform2D(0.6324, 0, 0, 0.6324, 0, 97)
+
+[node name="line_3_1" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+transform = Transform2D(0, -1, 1, 0, 153, 687)
+
+[node name="back_2" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "Back"
+design_text = "Back"
+font = ExtResource("r4")
+ink = Color(0.28082, 0.51058, 0.42285, 1)
+line_width = 48
+type_size = 24
+glyph_layout = PackedFloat32Array(66, 0, 23.9, 24, 97, 12, 23.9, 24, 99, 24, 23.9, 24, 107, 36, 23.9, 24)
+transform = Transform2D(1, 0, 0, 1, 183, 662)
+
+[node name="line_4_3" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+visible = false
+transform = Transform2D(0, -1, 1, 0, 153, 687)
+
+[node name="back_4" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "Back"
+design_text = "Back"
+font = ExtResource("r4")
+ink = Color(0.5451, 0.76078, 0.67843, 1)
+line_width = 48
+type_size = 24
+glyph_layout = PackedFloat32Array(66, 0, 23.9, 24, 97, 12, 23.9, 24, 99, 24, 23.9, 24, 107, 36, 23.9, 24)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 183, 662)
+
+[node name="rectangle_19_5" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 153, 567.86868)
+
+[node name="vector_1_6" type="Sprite2D" parent="."]
+texture = ExtResource("r7")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 153, 572.49145)
+
+[node name="status_7" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "Status"
+design_text = "Status"
+font = ExtResource("r8")
+ink = Color(0.28082, 0.51058, 0.42285, 1)
+line_width = 107
+type_size = 36
+glyph_layout = PackedFloat32Array(83, 0, 27.944, 36, 116, 25.664, 27.944, 36, 97, 39.621, 27.944, 36, 116, 55.898, 27.944, 36, 117, 69.855, 27.944, 36, 115, 86.484, 27.944, 36)
+transform = Transform2D(1, 0, 0, 1, 258, 342)
+
+[node name="puls_8" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "Puls"
+design_text = "Puls"
+font = ExtResource("r8")
+ink = Color(0.28082, 0.51058, 0.42285, 1)
+line_width = 76
+type_size = 36
+glyph_layout = PackedFloat32Array(80, 4.812, 27.944, 36, 117, 22.637, 27.944, 36, 108, 39.266, 27.944, 36, 115, 56.668, 27.944, 36)
+transform = Transform2D(1, 0, 0, 1, 266, 507)
+
+[node name="breathing_normal_stress_normal_9" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "Breathing: Normal\r\nStress: Normal"
+design_text = "Breathing: Normal\r\nStress: Normal"
+font = ExtResource("r4")
+ink = Color(0.28082, 0.51058, 0.42285, 1)
+line_width = 301
+type_size = 32
+glyph_layout = PackedFloat32Array(66, 0, 32.2, 32, 114, 16, 32.2, 32, 101, 32, 32.2, 32, 97, 48, 32.2, 32, 116, 64, 32.2, 32, 104, 80, 32.2, 32, 105, 96, 32.2, 32, 110, 112, 32.2, 32, 103, 128, 32.2, 32, 58, 144, 32.2, 32, 32, 160, 32.2, 32, 78, 168, 32.2, 32, 111, 184, 32.2, 32, 114, 200, 32.2, 32, 109, 216, 32.2, 32, 97, 232, 32.2, 32, 108, 248, 32.2, 32, 83, 0, 74.2, 32, 116, 16, 74.2, 32, 114, 32, 74.2, 32, 101, 48, 74.2, 32, 115, 64, 74.2, 32, 115, 80, 74.2, 32, 58, 96, 74.2, 32, 32, 112, 74.2, 32, 78, 120, 74.2, 32, 111, 136, 74.2, 32, 114, 152, 74.2, 32, 109, 168, 74.2, 32, 97, 184, 74.2, 32, 108, 200, 74.2, 32)
+transform = Transform2D(1, 0, 0, 1, 158, 402)

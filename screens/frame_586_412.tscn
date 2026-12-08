@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/kuhnya_sceny_b9e4624.jpg" id="r1"]
+
+[node name="frame_586_412" type="Node2D"]
+metadata/figma_node = "586:412"
+
+[node name="frame_58_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(1, 1, 1, 1)
+
+[node name="kuhnya_sceny_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="rectangle_34_2" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(0.02299, 0.03429, 0.24904, 0.5)

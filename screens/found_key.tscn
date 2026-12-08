@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/kuhnya_scen_devr_6c8c71d.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/texture_1_f27b81a.webp" id="r2"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r3"]
+[ext_resource type="FontFile" path="res://fonts/device_text.ttf" id="r4"]
+[ext_resource type="Texture2D" path="res://art/key_df54ceb.webp" id="r5"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r6"]
+
+[node name="found_key" type="Node2D"]
+metadata/figma_node = "574:231"
+
+[node name="frame_53_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(1, 1, 1, 1)
+
+[node name="kuhnya_scen_devr_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="texture_1_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+modulate = Color(1, 1, 1, 0.5)
+
+[node name="you_found_3" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "You found..."
+design_text = "You found..."
+font = ExtResource("r4")
+ink = Color(1, 1, 1, 1)
+line_width = 910
+type_size = 64
+glyph_layout = PackedFloat32Array(89, 271, 63.9, 64, 111, 303, 63.9, 64, 117, 335, 63.9, 64, 32, 367, 63.9, 64, 102, 383, 63.9, 64, 111, 415, 63.9, 64, 117, 447, 63.9, 64, 110, 479, 63.9, 64, 100, 511, 63.9, 64, 46, 543, 63.9, 64, 46, 575, 63.9, 64, 46, 607, 63.9, 64)
+transform = Transform2D(1, 0, 0, 1, 505, 225)
+
+[node name="key_1_4" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(0.756, 0, 0, 0.756, 771, 308)
+
+[node name="living_room_key_5" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "Living room key"
+design_text = "Living room key"
+font = ExtResource("r6")
+ink = Color(1, 1, 1, 1)
+line_width = 910
+type_size = 96
+glyph_layout = PackedFloat32Array(76, 191.844, 74.184, 96, 105, 251.844, 74.184, 96, 118, 267.781, 74.184, 96, 105, 302.094, 74.184, 96, 110, 318.031, 74.184, 96, 103, 352.156, 74.184, 96, 32, 396.969, 74.184, 96, 114, 420.969, 74.184, 96, 111, 463.344, 74.184, 96, 111, 498.875, 74.184, 96, 109, 534.406, 74.184, 96, 32, 575.188, 74.184, 96, 107, 599.188, 74.184, 96, 101, 628.625, 74.184, 96, 121, 670.906, 74.184, 96)
+transform = Transform2D(1, 0, 0, 1, 505, 686)
+
+[node name="did_you_really_want_to_lock_yourself_i_6" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "Did you really want to lock yourself in the house?"
+design_text = "Did you really want to lock yourself in the house?"
+font = ExtResource("r4")
+ink = Color(0.81442, 0.81442, 0.81442, 1)
+line_width = 910
+type_size = 40
+glyph_layout = PackedFloat32Array(68, 0, 40, 40, 105, 20, 40, 40, 100, 40, 40, 40, 32, 60, 40, 40, 121, 70, 40, 40, 111, 90, 40, 40, 117, 110, 40, 40, 32, 130, 40, 40, 114, 140, 40, 40, 101, 160, 40, 40, 97, 180, 40, 40, 108, 200, 40, 40, 108, 220, 40, 40, 121, 240, 40, 40, 32, 260, 40, 40, 119, 270, 40, 40, 97, 290, 40, 40, 110, 310, 40, 40, 116, 330, 40, 40, 32, 350, 40, 40, 116, 360, 40, 40, 111, 380, 40, 40, 32, 400, 40, 40, 108, 410, 40, 40, 111, 430, 40, 40, 99, 450, 40, 40, 107, 470, 40, 40, 32, 490, 40, 40, 121, 500, 40, 40, 111, 520, 40, 40, 117, 540, 40, 40, 114, 560, 40, 40, 115, 580, 40, 40, 101, 600, 40, 40, 108, 620, 40, 40, 102, 640, 40, 40, 32, 660, 40, 40, 105, 670, 40, 40, 110, 690, 40, 40, 32, 710, 40, 40, 116, 720, 40, 40, 104, 740, 40, 40, 101, 760, 40, 40, 32, 780, 40, 40, 104, 790, 40, 40, 111, 810, 40, 40, 117, 830, 40, 40, 115, 850, 40, 40, 101, 870, 40, 40, 63, 890, 40, 40)
+transform = Transform2D(1, 0, 0, 1, 505, 804)

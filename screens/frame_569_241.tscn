@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/kuhnya_sceny_okno_8601252.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/kuhnya_sceny_sh_torva_4b4b933.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/shape_6418cbca1bb3.svg" id="r3"]
+[ext_resource type="SpriteFrames" path="res://art/eye_blink.tres" id="r4"]
+[ext_resource type="Texture2D" path="res://art/shape_a90d377e3bdd.svg" id="r5"]
+
+[node name="frame_569_241" type="Node2D"]
+metadata/figma_node = "569:241"
+
+[node name="frame_31_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(1, 1, 1, 1)
+
+[node name="kuhnya_sceny_okno_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="kuhnya_sceny_sh_torva_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+
+[node name="kuhnya_sceny_sh_torva_2_3" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+transform = Transform2D(-1, 0, 0, 1, 1921, 0)
+
+[node name="ellipse_1_4" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 876.20904, 282.20904)
+
+[node name="eye_vvv_1_5" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("r4")
+animation = &"inspect"
+autoplay = &"inspect"
+centered = false
+transform = Transform2D(0.20865, 0, 0, 0.20865, 853, 259)
+
+[node name="ellipse_4_6" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 955.11764, 350.17647)

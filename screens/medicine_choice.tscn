@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_close_tabl_849f89e.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/texture_1_f27b81a.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/knopka_da_i_net_e3b1d50.webp" id="r3"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r4"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r5"]
+[ext_resource type="Texture2D" path="res://art/knopka_da_i_net_ds_jh_9886882.webp" id="r6"]
+[ext_resource type="FontFile" path="res://fonts/device_text.ttf" id="r7"]
+
+[node name="medicine_choice" type="Node2D"]
+metadata/figma_node = "483:8"
+
+[node name="rooms_close_tabl_1_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="texture_1_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+modulate = Color(1, 1, 1, 0.5)
+
+[node name="knopka_da_i_net_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 1090, 643)
+
+[node name="text_3" type="Node2D" parent="."]
+script = ExtResource("r4")
+text = "No"
+design_text = "No"
+font = ExtResource("r5")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(78, 39.052, 61.82, 80, 111, 102.021, 61.82, 80)
+transform = Transform2D(1, 0, 0, 1, 1286, 710)
+
+[node name="knopka_da_i_net_1_4" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 1090, 643)
+
+[node name="knopka_da_i_net_1_5" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 1090, 643)
+
+[node name="text_6" type="Node2D" parent="."]
+script = ExtResource("r4")
+text = "No"
+design_text = "No"
+font = ExtResource("r5")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(78, 39.052, 61.82, 80, 111, 102.021, 61.82, 80)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 1286, 710)
+
+[node name="knopka_da_i_net_1_7" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 230, 643)
+
+[node name="text_8" type="Node2D" parent="."]
+script = ExtResource("r4")
+text = "Yes"
+design_text = "Yes"
+font = ExtResource("r5")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(89, 26.904, 61.82, 80, 101, 76.279, 61.82, 80, 115, 111.513, 61.82, 80)
+transform = Transform2D(1, 0, 0, 1, 426, 710)
+
+[node name="knopka_da_i_net_1_9" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 230, 643)
+
+[node name="knopka_da_i_net_1_10" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 230, 643)
+
+[node name="text_11" type="Node2D" parent="."]
+script = ExtResource("r4")
+text = "Yes"
+design_text = "Yes"
+font = ExtResource("r5")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(89, 26.904, 61.82, 80, 101, 76.279, 61.82, 80, 115, 111.513, 61.82, 80)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 426, 710)
+
+[node name="do_you_want_to_take_your_medicine_now_12" type="Node2D" parent="."]
+script = ExtResource("r4")
+text = "Do you want to take your medicine now?"
+design_text = "Do you want to take your medicine now?"
+font = ExtResource("r7")
+ink = Color(1, 1, 1, 1)
+line_width = 1104
+type_size = 64
+glyph_layout = PackedFloat32Array(68, 0, 63.9, 64, 111, 32, 63.9, 64, 32, 64, 63.9, 64, 121, 80, 63.9, 64, 111, 112, 63.9, 64, 117, 144, 63.9, 64, 32, 176, 63.9, 64, 119, 192, 63.9, 64, 97, 224, 63.9, 64, 110, 256, 63.9, 64, 116, 288, 63.9, 64, 32, 320, 63.9, 64, 116, 336, 63.9, 64, 111, 368, 63.9, 64, 32, 400, 63.9, 64, 116, 416, 63.9, 64, 97, 448, 63.9, 64, 107, 480, 63.9, 64, 101, 512, 63.9, 64, 32, 544, 63.9, 64, 121, 560, 63.9, 64, 111, 592, 63.9, 64, 117, 624, 63.9, 64, 114, 656, 63.9, 64, 32, 688, 63.9, 64, 109, 704, 63.9, 64, 101, 736, 63.9, 64, 100, 768, 63.9, 64, 105, 800, 63.9, 64, 99, 832, 63.9, 64, 105, 864, 63.9, 64, 110, 896, 63.9, 64, 101, 928, 63.9, 64, 32, 960, 63.9, 64, 110, 976, 63.9, 64, 111, 1008, 63.9, 64, 119, 1040, 63.9, 64, 63, 1072, 63.9, 64)
+transform = Transform2D(1, 0, 0, 1, 408, 488)

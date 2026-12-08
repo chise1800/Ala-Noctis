@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_ldthmmmmmmmmmmmmmmmm_83f1cbb.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/tumba_png_4b990df.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r4"]
+[ext_resource type="Texture2D" path="res://art/knopka_da_i_net_e3b1d50.webp" id="r5"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r6"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r7"]
+[ext_resource type="Texture2D" path="res://art/knopka_da_i_net_ds_jh_9886882.webp" id="r8"]
+[ext_resource type="FontFile" path="res://fonts/device_text.ttf" id="r9"]
+
+[node name="unlock_choice" type="Node2D"]
+metadata/figma_node = "596:209"
+
+[node name="room_tp_nev_s_1_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+region_enabled = true
+region_rect = Rect2(706.459, 0, 1920, 1080)
+region_filter_clip_enabled = true
+
+[node name="tumba_png_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+region_enabled = true
+region_rect = Rect2(706, 0, 1214, 1080)
+region_filter_clip_enabled = true
+
+[node name="mobile_close_3_2" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 872)
+
+[node name="ikonka_portreta_nejtral_no_3_3" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 879)
+
+[node name="rectangle_34_4" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(0.02299, 0.03429, 0.24904, 0.5)
+
+[node name="knopka_da_i_net_1_5" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 1090, 589)
+
+[node name="text_6" type="Node2D" parent="."]
+script = ExtResource("r6")
+text = "Nah"
+design_text = "Nah"
+font = ExtResource("r7")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(78, 19.99, 61.82, 80, 97, 82.959, 61.82, 80, 104, 119.13, 61.82, 80)
+transform = Transform2D(1, 0, 0, 1, 1286, 656)
+
+[node name="knopka_da_i_net_1_7" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 1090, 589)
+
+[node name="knopka_da_i_net_1_8" type="Sprite2D" parent="."]
+texture = ExtResource("r8")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 1090, 589)
+
+[node name="text_9" type="Node2D" parent="."]
+script = ExtResource("r6")
+text = "Nah"
+design_text = "Nah"
+font = ExtResource("r7")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(78, 19.99, 61.82, 80, 97, 82.959, 61.82, 80, 104, 119.13, 61.82, 80)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 1286, 656)
+
+[node name="knopka_da_i_net_1_10" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 230, 589)
+
+[node name="text_11" type="Node2D" parent="."]
+script = ExtResource("r6")
+text = "Sure"
+design_text = "Sure"
+font = ExtResource("r7")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(83, 3.076, 61.82, 80, 117, 60.107, 61.82, 80, 114, 97.06, 61.82, 80, 101, 132.373, 61.82, 80)
+transform = Transform2D(1, 0, 0, 1, 426, 656)
+
+[node name="knopka_da_i_net_1_12" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 230, 589)
+
+[node name="knopka_da_i_net_1_13" type="Sprite2D" parent="."]
+texture = ExtResource("r8")
+centered = false
+visible = false
+transform = Transform2D(0.97997, 0, 0, 0.97997, 230, 589)
+
+[node name="text_14" type="Node2D" parent="."]
+script = ExtResource("r6")
+text = "Sure"
+design_text = "Sure"
+font = ExtResource("r7")
+ink = Color(0, 0, 0, 1)
+line_width = 170.68268
+type_size = 80
+glyph_layout = PackedFloat32Array(83, 3.076, 61.82, 80, 117, 60.107, 61.82, 80, 114, 97.06, 61.82, 80, 101, 132.373, 61.82, 80)
+visible = false
+transform = Transform2D(1, 0, 0, 1, 426, 656)
+
+[node name="want_to_open_a_living_room_15" type="Node2D" parent="."]
+script = ExtResource("r6")
+text = "Want to open a living room?"
+design_text = "Want to open a living room?"
+font = ExtResource("r9")
+ink = Color(1, 1, 1, 1)
+line_width = 784
+type_size = 64
+glyph_layout = PackedFloat32Array(87, 0, 63.9, 64, 97, 32, 63.9, 64, 110, 64, 63.9, 64, 116, 96, 63.9, 64, 32, 128, 63.9, 64, 116, 144, 63.9, 64, 111, 176, 63.9, 64, 32, 208, 63.9, 64, 111, 224, 63.9, 64, 112, 256, 63.9, 64, 101, 288, 63.9, 64, 110, 320, 63.9, 64, 32, 352, 63.9, 64, 97, 368, 63.9, 64, 32, 400, 63.9, 64, 108, 416, 63.9, 64, 105, 448, 63.9, 64, 118, 480, 63.9, 64, 105, 512, 63.9, 64, 110, 544, 63.9, 64, 103, 576, 63.9, 64, 32, 608, 63.9, 64, 114, 624, 63.9, 64, 111, 656, 63.9, 64, 111, 688, 63.9, 64, 109, 720, 63.9, 64, 63, 752, 63.9, 64)
+transform = Transform2D(1, 0, 0, 1, 568, 434)

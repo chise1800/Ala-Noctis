@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_ldthmmmmmmmmmmmmmmmm_83f1cbb.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/tumba_png_4b990df.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r4"]
+[ext_resource type="Texture2D" path="res://art/ramka_dialoga_49f3c43.webp" id="r5"]
+[ext_resource type="Texture2D" path="res://art/arrow_57ae2fa.webp" id="r6"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r7"]
+[ext_resource type="FontFile" path="res://fonts/dialogue_italic.ttf" id="r8"]
+
+[node name="frame_596_178" type="Node2D"]
+metadata/figma_node = "596:178"
+
+[node name="room_tp_nev_s_1_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+region_enabled = true
+region_rect = Rect2(706.459, 0, 1920, 1080)
+region_filter_clip_enabled = true
+
+[node name="tumba_png_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+region_enabled = true
+region_rect = Rect2(706, 0, 1214, 1080)
+region_filter_clip_enabled = true
+
+[node name="mobile_close_3_2" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 872)
+
+[node name="ikonka_portreta_nejtral_no_3_3" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 879)
+
+[node name="ramka_dialoga_1_4" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 360, 731)
+
+[node name="arrow_2_5" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_6" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_7" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="you_tried_to_open_the_door_handle_but__8" type="Node2D" parent="."]
+script = ExtResource("r7")
+text = "You tried to open the door handle, but it's stuck... Maybe you need a key?"
+design_text = "You tried to open the door handle, but it's stuck... Maybe you need a key?"
+font = ExtResource("r8")
+ink = Color(1, 1, 1, 1)
+line_width = 1045
+type_size = 28
+glyph_layout = PackedFloat32Array(89, 0, 27.454, 28, 111, 16.16, 27.454, 28, 117, 31.828, 27.454, 28, 32, 48.316, 27.454, 28, 116, 54.961, 27.454, 28, 114, 64.969, 27.454, 28, 105, 76.398, 27.454, 28, 101, 85.066, 27.454, 28, 100, 99.449, 27.454, 28, 32, 115.582, 27.454, 28, 116, 122.227, 27.454, 28, 111, 132.234, 27.454, 28, 32, 147.902, 27.454, 28, 111, 154.547, 27.454, 28, 112, 170.215, 27.454, 28, 101, 186.074, 27.454, 28, 110, 200.457, 27.454, 28, 32, 217.684, 27.454, 28, 116, 224.328, 27.454, 28, 104, 234.336, 27.454, 28, 101, 251.344, 27.454, 28, 32, 265.727, 27.454, 28, 100, 272.371, 27.454, 28, 111, 288.504, 27.454, 28, 111, 304.172, 27.454, 28, 114, 319.84, 27.454, 28, 32, 331.27, 27.454, 28, 104, 337.914, 27.454, 28, 97, 354.922, 27.454, 28, 110, 371, 27.454, 28, 100, 388.227, 27.454, 28, 108, 404.359, 27.454, 28, 101, 412.672, 27.454, 28, 44, 427.055, 27.454, 28, 32, 434.848, 27.454, 28, 98, 441.492, 27.454, 28, 117, 457.598, 27.454, 28, 116, 474.086, 27.454, 28, 32, 484.094, 27.454, 28, 105, 490.738, 27.454, 28, 116, 499.406, 27.454, 28, 39, 509.414, 27.454, 28, 115, 516.633, 27.454, 28, 32, 528.527, 27.454, 28, 115, 535.172, 27.454, 28, 116, 547.066, 27.454, 28, 117, 557.074, 27.454, 28, 99, 573.562, 27.454, 28, 107, 585.785, 27.454, 28, 46, 600.414, 27.454, 28, 46, 606.648, 27.454, 28, 46, 612.883, 27.454, 28, 32, 619.117, 27.454, 28, 77, 625.762, 27.454, 28, 97, 651.492, 27.454, 28, 121, 667.57, 27.454, 28, 98, 682.254, 27.454, 28, 101, 698.359, 27.454, 28, 32, 712.742, 27.454, 28, 121, 719.387, 27.454, 28, 111, 734.07, 27.454, 28, 117, 749.738, 27.454, 28, 32, 766.227, 27.454, 28, 110, 772.871, 27.454, 28, 101, 790.098, 27.454, 28, 101, 804.48, 27.454, 28, 100, 818.863, 27.454, 28, 32, 834.996, 27.454, 28, 97, 841.641, 27.454, 28, 32, 857.719, 27.454, 28, 107, 864.363, 27.454, 28, 101, 878.992, 27.454, 28, 121, 893.375, 27.454, 28, 63, 908.059, 27.454, 28)
+transform = Transform2D(1, 0, 0, 1, 426, 851)

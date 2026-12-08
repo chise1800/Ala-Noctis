@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/kuhnya_sceny_okno_8601252.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/kuhnya_sceny_sh_torva_4b4b933.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/ramka_dialoga_49f3c43.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/arrow_57ae2fa.webp" id="r4"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r5"]
+[ext_resource type="FontFile" path="res://fonts/dialogue_italic.ttf" id="r6"]
+
+[node name="frame_574_103" type="Node2D"]
+metadata/figma_node = "574:103"
+
+[node name="frame_44_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(1, 1, 1, 1)
+
+[node name="kuhnya_sceny_okno_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="kuhnya_sceny_sh_torva_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 338, 1080)
+region_filter_clip_enabled = true
+
+[node name="kuhnya_sceny_sh_torva_2_3" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 331, 1080)
+region_filter_clip_enabled = true
+transform = Transform2D(-1, 0, 0, 1, 1921, 0)
+
+[node name="ramka_dialoga_1_4" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 360, 731)
+
+[node name="arrow_2_5" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_6" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_7" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="tin_this_emptiness_there_is_no_movemen_8" type="Node2D" parent="."]
+script = ExtResource("r5")
+text = "TIn this emptiness there is no movement, no life - only cold, which seems to seep through the old frame."
+design_text = "TIn this emptiness there is no movement, no life - only cold, which seems to seep through the old frame."
+font = ExtResource("r6")
+ink = Color(1, 1, 1, 1)
+line_width = 1045
+type_size = 28
+glyph_layout = PackedFloat32Array(84, 0, 27.454, 28, 73, 16.898, 27.454, 28, 110, 26.387, 27.454, 28, 32, 43.613, 27.454, 28, 116, 50.258, 27.454, 28, 104, 60.266, 27.454, 28, 105, 77.273, 27.454, 28, 115, 85.941, 27.454, 28, 32, 97.836, 27.454, 28, 101, 104.48, 27.454, 28, 109, 118.863, 27.454, 28, 112, 144.785, 27.454, 28, 116, 160.645, 27.454, 28, 105, 170.652, 27.454, 28, 110, 179.32, 27.454, 28, 101, 196.547, 27.454, 28, 115, 210.93, 27.454, 28, 115, 222.824, 27.454, 28, 32, 234.719, 27.454, 28, 116, 241.363, 27.454, 28, 104, 251.371, 27.454, 28, 101, 268.379, 27.454, 28, 114, 282.762, 27.454, 28, 101, 294.191, 27.454, 28, 32, 308.574, 27.454, 28, 105, 315.219, 27.454, 28, 115, 323.887, 27.454, 28, 32, 335.781, 27.454, 28, 110, 342.426, 27.454, 28, 111, 359.652, 27.454, 28, 32, 375.32, 27.454, 28, 109, 381.965, 27.454, 28, 111, 407.887, 27.454, 28, 118, 423.555, 27.454, 28, 101, 438.047, 27.454, 28, 109, 452.43, 27.454, 28, 101, 478.352, 27.454, 28, 110, 492.734, 27.454, 28, 116, 509.961, 27.454, 28, 44, 519.969, 27.454, 28, 32, 527.762, 27.454, 28, 110, 534.406, 27.454, 28, 111, 551.633, 27.454, 28, 32, 567.301, 27.454, 28, 108, 573.945, 27.454, 28, 105, 582.258, 27.454, 28, 102, 590.926, 27.454, 28, 101, 600.496, 27.454, 28, 32, 614.879, 27.454, 28, 45, 621.523, 27.454, 28, 32, 638.914, 27.454, 28, 111, 645.559, 27.454, 28, 110, 661.227, 27.454, 28, 108, 678.453, 27.454, 28, 121, 686.766, 27.454, 28, 32, 701.449, 27.454, 28, 99, 708.094, 27.454, 28, 111, 720.316, 27.454, 28, 108, 735.984, 27.454, 28, 100, 744.297, 27.454, 28, 44, 760.43, 27.454, 28, 32, 768.223, 27.454, 28, 119, 774.867, 27.454, 28, 104, 798.109, 27.454, 28, 105, 815.117, 27.454, 28, 99, 823.785, 27.454, 28, 104, 836.008, 27.454, 28, 32, 853.016, 27.454, 28, 115, 859.66, 27.454, 28, 101, 871.555, 27.454, 28, 101, 885.938, 27.454, 28, 109, 900.32, 27.454, 28, 115, 926.242, 27.454, 28, 32, 938.137, 27.454, 28, 116, 944.781, 27.454, 28, 111, 954.789, 27.454, 28, 32, 970.457, 27.454, 28, 115, 977.102, 27.454, 28, 101, 988.996, 27.454, 28, 101, 1003.379, 27.454, 28, 112, 1017.762, 27.454, 28, 32, 1033.621, 27.454, 28, 116, 0, 62.454, 28, 104, 10.008, 62.454, 28, 114, 27.016, 62.454, 28, 111, 38.445, 62.454, 28, 117, 54.113, 62.454, 28, 103, 70.602, 62.454, 28, 104, 86.379, 62.454, 28, 32, 103.387, 62.454, 28, 116, 110.031, 62.454, 28, 104, 120.039, 62.454, 28, 101, 137.047, 62.454, 28, 32, 151.43, 62.454, 28, 111, 158.074, 62.454, 28, 108, 173.742, 62.454, 28, 100, 182.055, 62.454, 28, 32, 198.188, 62.454, 28, 102, 204.832, 62.454, 28, 114, 214.402, 62.454, 28, 97, 225.832, 62.454, 28, 109, 241.91, 62.454, 28, 101, 267.832, 62.454, 28, 46, 282.215, 62.454, 28)
+transform = Transform2D(1, 0, 0, 1, 426, 851)

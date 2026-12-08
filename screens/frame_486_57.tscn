@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_close_nety_tabl_2c0f495.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/ramka_dialoga_49f3c43.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/arrow_57ae2fa.webp" id="r3"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r4"]
+[ext_resource type="FontFile" path="res://fonts/dialogue_light.ttf" id="r5"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r6"]
+
+[node name="frame_486_57" type="Node2D"]
+metadata/figma_node = "486:57"
+
+[node name="rooms_close_nety_tabl_1_0" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="ramka_dialoga_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 360, 731)
+
+[node name="arrow_2_2" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_3" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_4" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="sigh_it_s_too_bright_the_shadows_have__5" type="Node2D" parent="."]
+script = ExtResource("r4")
+text = "Sigh It’s too bright. The shadows have nowhere to hide now and neither do I."
+design_text = "Sigh It’s too bright. The shadows have nowhere to hide now and neither do I."
+font = ExtResource("r5")
+ink = Color(1, 1, 1, 1)
+line_width = 1045
+type_size = 28
+glyph_layout = PackedFloat32Array(83, 0, 27.454, 28, 105, 15.176, 27.454, 28, 103, 24.035, 27.454, 28, 104, 40.086, 27.454, 28, 32, 57.312, 27.454, 28, 73, 63.957, 27.454, 28, 116, 75.086, 27.454, 28, 8217, 86.461, 27.454, 28, 115, 97.043, 27.454, 28, 32, 110.934, 27.454, 28, 116, 117.578, 27.454, 28, 111, 128.953, 27.454, 28, 111, 145.605, 27.454, 28, 32, 162.258, 27.454, 28, 98, 168.902, 27.454, 28, 114, 185.691, 27.454, 28, 105, 198.297, 27.454, 28, 103, 207.375, 27.454, 28, 104, 224.082, 27.454, 28, 116, 242.348, 27.454, 28, 46, 253.723, 27.454, 28, 32, 260.641, 27.454, 28, 84, 267.285, 27.454, 28, 104, 286.289, 27.454, 28, 101, 304.555, 27.454, 28, 32, 319.676, 27.454, 28, 115, 326.32, 27.454, 28, 104, 340.211, 27.454, 28, 97, 358.477, 27.454, 28, 100, 374.062, 27.454, 28, 111, 391.371, 27.454, 28, 119, 408.023, 27.454, 28, 115, 431.484, 27.454, 28, 32, 445.375, 27.454, 28, 104, 452.02, 27.454, 28, 97, 470.285, 27.454, 28, 118, 485.871, 27.454, 28, 101, 501.73, 27.454, 28, 32, 516.852, 27.454, 28, 110, 523.496, 27.454, 28, 111, 541.789, 27.454, 28, 119, 558.441, 27.454, 28, 104, 581.902, 27.454, 28, 101, 600.168, 27.454, 28, 114, 615.289, 27.454, 28, 101, 627.895, 27.454, 28, 32, 643.016, 27.454, 28, 116, 649.66, 27.454, 28, 111, 661.035, 27.454, 28, 32, 677.688, 27.454, 28, 104, 684.332, 27.454, 28, 105, 702.598, 27.454, 28, 100, 711.676, 27.454, 28, 101, 728.984, 27.454, 28, 32, 744.105, 27.454, 28, 110, 750.75, 27.454, 28, 111, 769.043, 27.454, 28, 119, 785.695, 27.454, 28, 32, 809.156, 27.454, 28, 97, 815.801, 27.454, 28, 110, 831.387, 27.454, 28, 100, 849.68, 27.454, 28, 32, 866.988, 27.454, 28, 110, 873.633, 27.454, 28, 101, 891.926, 27.454, 28, 105, 907.047, 27.454, 28, 116, 916.125, 27.454, 28, 104, 927.5, 27.454, 28, 101, 945.766, 27.454, 28, 114, 960.887, 27.454, 28, 32, 973.492, 27.454, 28, 100, 980.137, 27.454, 28, 111, 997.445, 27.454, 28, 32, 1014.098, 27.454, 28, 73, 1020.742, 27.454, 28, 46, 1031.871, 27.454, 28)
+transform = Transform2D(1, 0, 0, 1, 426, 851)
+
+[node name="artur_6" type="Node2D" parent="."]
+script = ExtResource("r4")
+text = "Artur"
+design_text = "Artur"
+font = ExtResource("r6")
+ink = Color(1, 1, 1, 1)
+line_width = 105
+type_size = 48
+glyph_layout = PackedFloat32Array(65, 0, 37.092, 48, 114, 21.703, 37.092, 48, 116, 42.891, 37.092, 48, 117, 61.5, 37.092, 48, 114, 83.672, 37.092, 48)
+transform = Transform2D(1, 0, 0, 1, 422, 784)

@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/kuhnya_scen_klyuch_6f02d18.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/texture_1_f27b81a.webp" id="r2"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r3"]
+[ext_resource type="FontFile" path="res://fonts/device_text.ttf" id="r4"]
+[ext_resource type="Texture2D" path="res://art/beer_944dc6d.webp" id="r5"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r6"]
+
+[node name="found_beer" type="Node2D"]
+metadata/figma_node = "574:234"
+
+[node name="frame_54_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(1, 1, 1, 1)
+
+[node name="kuhnya_scen_klyuch_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="texture_1_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+modulate = Color(1, 1, 1, 0.5)
+
+[node name="you_found_3" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "You found..."
+design_text = "You found..."
+font = ExtResource("r4")
+ink = Color(1, 1, 1, 1)
+line_width = 910
+type_size = 64
+glyph_layout = PackedFloat32Array(89, 271, 63.9, 64, 111, 303, 63.9, 64, 117, 335, 63.9, 64, 32, 367, 63.9, 64, 102, 383, 63.9, 64, 111, 415, 63.9, 64, 117, 447, 63.9, 64, 110, 479, 63.9, 64, 100, 511, 63.9, 64, 46, 543, 63.9, 64, 46, 575, 63.9, 64, 46, 607, 63.9, 64)
+transform = Transform2D(1, 0, 0, 1, 505, 225)
+
+[node name="key_1_4" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(0.756, 0, 0, 0.756, 771, 308)
+
+[node name="can_of_beer_5" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "Can of beer"
+design_text = "Can of beer"
+font = ExtResource("r6")
+ink = Color(1, 1, 1, 1)
+line_width = 910
+type_size = 96
+glyph_layout = PackedFloat32Array(67, 238.719, 74.184, 96, 97, 297.125, 74.184, 96, 110, 340.531, 74.184, 96, 32, 374.656, 74.184, 96, 111, 398.656, 74.184, 96, 102, 434.188, 74.184, 96, 32, 475.156, 74.184, 96, 98, 499.156, 74.184, 96, 101, 544.344, 74.184, 96, 101, 586.625, 74.184, 96, 114, 628.906, 74.184, 96)
+transform = Transform2D(1, 0, 0, 1, 505, 686)
+
+[node name="good_thing_6" type="Node2D" parent="."]
+script = ExtResource("r3")
+text = "Good thing."
+design_text = "Good thing."
+font = ExtResource("r4")
+ink = Color(0.81442, 0.81442, 0.81442, 1)
+line_width = 910
+type_size = 40
+glyph_layout = PackedFloat32Array(71, 350, 40, 40, 111, 370, 40, 40, 111, 390, 40, 40, 100, 410, 40, 40, 32, 430, 40, 40, 116, 440, 40, 40, 104, 460, 40, 40, 105, 480, 40, 40, 110, 500, 40, 40, 103, 520, 40, 40, 46, 540, 40, 40)
+transform = Transform2D(1, 0, 0, 1, 505, 804)

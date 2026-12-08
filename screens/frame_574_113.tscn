@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/kuhnya_sceny_okno_8601252.jpg" id="r1"]
+[ext_resource type="Texture2D" path="res://art/kuhnya_sceny_sh_torva_4b4b933.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/ramka_dialoga_49f3c43.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/arrow_57ae2fa.webp" id="r4"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r5"]
+[ext_resource type="FontFile" path="res://fonts/dialogue_light.ttf" id="r6"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r7"]
+
+[node name="frame_574_113" type="Node2D"]
+metadata/figma_node = "574:113"
+
+[node name="frame_45_0" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+color = Color(1, 1, 1, 1)
+
+[node name="kuhnya_sceny_okno_1_1" type="Sprite2D" parent="."]
+texture = ExtResource("r1")
+centered = false
+
+[node name="kuhnya_sceny_sh_torva_1_2" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 338, 1080)
+region_filter_clip_enabled = true
+
+[node name="kuhnya_sceny_sh_torva_2_3" type="Sprite2D" parent="."]
+texture = ExtResource("r2")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 331, 1080)
+region_filter_clip_enabled = true
+transform = Transform2D(-1, 0, 0, 1, 1921, 0)
+
+[node name="ramka_dialoga_1_4" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 360, 731)
+
+[node name="arrow_2_5" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_6" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_7" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="i_don_t_want_to_watch_the_longer_i_sta_8" type="Node2D" parent="."]
+script = ExtResource("r5")
+text = "I don't want to watch! The longer I stare into the darkness, the more clearly it begins to take shape."
+design_text = "I don't want to watch! The longer I stare into the darkness, the more clearly it begins to take shape."
+font = ExtResource("r6")
+ink = Color(1, 1, 1, 1)
+line_width = 1045
+type_size = 28
+glyph_layout = PackedFloat32Array(73, 0, 27.454, 28, 32, 11.129, 27.454, 28, 100, 17.773, 27.454, 28, 111, 35.082, 27.454, 28, 110, 51.734, 27.454, 28, 39, 70.027, 27.454, 28, 116, 79.762, 27.454, 28, 32, 91.137, 27.454, 28, 119, 97.781, 27.454, 28, 97, 121.242, 27.454, 28, 110, 136.828, 27.454, 28, 116, 155.121, 27.454, 28, 32, 166.496, 27.454, 28, 116, 173.141, 27.454, 28, 111, 184.516, 27.454, 28, 32, 201.168, 27.454, 28, 119, 207.812, 27.454, 28, 97, 231.273, 27.454, 28, 116, 246.859, 27.454, 28, 99, 258.234, 27.454, 28, 104, 272.48, 27.454, 28, 33, 290.746, 27.454, 28, 32, 300.699, 27.454, 28, 84, 307.344, 27.454, 28, 104, 326.348, 27.454, 28, 101, 344.613, 27.454, 28, 32, 359.734, 27.454, 28, 108, 366.379, 27.454, 28, 111, 375.594, 27.454, 28, 110, 392.246, 27.454, 28, 103, 410.539, 27.454, 28, 101, 427.246, 27.454, 28, 114, 442.367, 27.454, 28, 32, 454.973, 27.454, 28, 73, 461.617, 27.454, 28, 32, 472.746, 27.454, 28, 115, 479.391, 27.454, 28, 116, 493.281, 27.454, 28, 97, 504.656, 27.454, 28, 114, 520.242, 27.454, 28, 101, 532.848, 27.454, 28, 32, 547.969, 27.454, 28, 105, 554.613, 27.454, 28, 110, 563.691, 27.454, 28, 116, 581.984, 27.454, 28, 111, 593.359, 27.454, 28, 32, 610.012, 27.454, 28, 116, 616.656, 27.454, 28, 104, 628.031, 27.454, 28, 101, 646.297, 27.454, 28, 32, 661.418, 27.454, 28, 100, 668.062, 27.454, 28, 97, 685.371, 27.454, 28, 114, 700.957, 27.454, 28, 107, 713.562, 27.454, 28, 110, 729.832, 27.454, 28, 101, 748.125, 27.454, 28, 115, 763.246, 27.454, 28, 115, 777.137, 27.454, 28, 44, 791.027, 27.454, 28, 32, 800.406, 27.454, 28, 116, 807.051, 27.454, 28, 104, 818.426, 27.454, 28, 101, 836.691, 27.454, 28, 32, 851.812, 27.454, 28, 109, 858.457, 27.454, 28, 111, 886.02, 27.454, 28, 114, 902.672, 27.454, 28, 101, 915.277, 27.454, 28, 32, 930.398, 27.454, 28, 99, 937.043, 27.454, 28, 108, 951.289, 27.454, 28, 101, 960.504, 27.454, 28, 97, 975.625, 27.454, 28, 114, 991.211, 27.454, 28, 108, 1003.816, 27.454, 28, 121, 1013.031, 27.454, 28, 32, 1029.055, 27.454, 28, 105, 0, 62.454, 28, 116, 9.078, 62.454, 28, 32, 20.453, 62.454, 28, 98, 27.098, 62.454, 28, 101, 43.887, 62.454, 28, 103, 59.008, 62.454, 28, 105, 75.715, 62.454, 28, 110, 84.793, 62.454, 28, 115, 103.086, 62.454, 28, 32, 116.977, 62.454, 28, 116, 123.621, 62.454, 28, 111, 134.996, 62.454, 28, 32, 151.648, 62.454, 28, 116, 158.293, 62.454, 28, 97, 169.668, 62.454, 28, 107, 185.254, 62.454, 28, 101, 201.523, 62.454, 28, 32, 216.645, 62.454, 28, 115, 223.289, 62.454, 28, 104, 237.18, 62.454, 28, 97, 255.445, 62.454, 28, 112, 271.031, 62.454, 28, 101, 288.504, 62.454, 28, 46, 303.625, 62.454, 28)
+transform = Transform2D(1, 0, 0, 1, 426, 851)
+
+[node name="artur_9" type="Node2D" parent="."]
+script = ExtResource("r5")
+text = "Artur"
+design_text = "Artur"
+font = ExtResource("r7")
+ink = Color(1, 1, 1, 1)
+line_width = 105
+type_size = 48
+glyph_layout = PackedFloat32Array(65, 0, 37.092, 48, 114, 21.703, 37.092, 48, 116, 42.891, 37.092, 48, 117, 61.5, 37.092, 48, 114, 83.672, 37.092, 48)
+transform = Transform2D(1, 0, 0, 1, 422, 784)

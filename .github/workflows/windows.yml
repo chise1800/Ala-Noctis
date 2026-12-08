@@ -1,0 +1,62 @@
+name: Windows prototype
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      GODOT_VERSION: 4.7.2
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install official Godot editor and export template
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:GODOT_VERSION
+          $base = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
+          $editor = "Godot_v$version-stable_win64.exe"
+          $dir = "$env:RUNNER_TEMP/godot"
+          New-Item $dir -ItemType Directory -Force | Out-Null
+          curl.exe --fail --location --retry 3 --output "$dir/editor.zip" "$base/$editor.zip"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive "$dir/editor.zip" $dir
+          curl.exe --fail --location --retry 3 --output "$dir/templates.tpz" "$base/Godot_v$version-stable_export_templates.tpz"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $dest = "$env:APPDATA/Godot/export_templates/$version.stable"
+          New-Item $dest -ItemType Directory -Force | Out-Null
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead("$dir/templates.tpz")
+          try {
+            foreach ($name in 'windows_release_x86_64.exe','windows_debug_x86_64.exe','version.txt') {
+              [System.IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry("templates/$name"), "$dest/$name", $true)
+            }
+          } finally { $zip.Dispose() }
+          "GODOT_BIN=$dir/$($editor.Replace('.exe','_console.exe'))" >> $env:GITHUB_ENV
+      - name: Import and export Windows x64
+        shell: pwsh
+        run: |
+          New-Item build -ItemType Directory -Force | Out-Null
+          & $env:GODOT_BIN --headless --editor --import
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:GODOT_BIN --headless --export-release "Windows Desktop" build/Ala-Noctis.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Run the exported game on Windows
+        shell: pwsh
+        run: |
+          $log = "$env:RUNNER_TEMP/ala-noctis-test.log"
+          $exe = (Resolve-Path build/Ala-Noctis.exe).Path
+          $proc = Start-Process $exe -ArgumentList "--headless --log-file `"$log`" -- --verify" -Wait -PassThru
+          Get-Content $log
+          if ($proc.ExitCode -ne 0 -or !(Select-String -Path $log -SimpleMatch 'ALA_NOCTIS_VERIFY_OK') -or (Select-String -Path $log -Pattern 'SCRIPT ERROR|ERROR:')) { exit 1 }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Ala-Noctis-Windows-x64
+          path: build/Ala-Noctis.exe
+          if-no-files-found: error

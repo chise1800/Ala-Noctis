@@ -1,0 +1,11 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://art/eye_vvv_0fa9320.webp" id="f0"]
+[ext_resource type="Texture2D" path="res://art/eye_blink_1.webp" id="f1"]
+[ext_resource type="Texture2D" path="res://art/eye_blink_2.webp" id="f2"]
+[ext_resource type="Texture2D" path="res://art/eye_blink_3.webp" id="f3"]
+[ext_resource type="Texture2D" path="res://art/eye_blink_4.webp" id="f4"]
+[ext_resource type="Texture2D" path="res://art/eye_blink_5.webp" id="f5"]
+
+[resource]
+animations = [{"name": &"inspect", "loop": true, "speed": 10.0, "frames": [{"duration": 1.2, "texture": ExtResource("f0")}, {"duration": 1.3, "texture": ExtResource("f1")}, {"duration": 1.2, "texture": ExtResource("f2")}, {"duration": 1.3, "texture": ExtResource("f3")}, {"duration": 1.2, "texture": ExtResource("f4")}, {"duration": 1.3, "texture": ExtResource("f5")}]}]
