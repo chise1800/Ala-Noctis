@@ -168,9 +168,11 @@ func _animate_change(old: Node2D, fresh: Node2D, seconds: float) -> void:
 			tween.tween_property(item, "region_rect", target, duration).set_trans(Tween.TRANS_SINE)
 	fresh.modulate.a = 0.0
 	tween.tween_property(fresh, "modulate:a", 1.0, duration)
+	var previous_screen := weakref(old) as WeakRef
 	tween.chain().tween_callback(func() -> void:
-		if is_instance_valid(old):
-			old.queue_free()
+		var retired := previous_screen.get_ref() as Node2D
+		if retired:
+			retired.queue_free()
 	)
 
 func _schedule_timer(id: String) -> void:
