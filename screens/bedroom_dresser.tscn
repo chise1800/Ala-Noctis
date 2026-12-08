@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/tumba_png_mozhna_de31471.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r4"]
+[ext_resource type="Texture2D" path="res://art/shape_5b825e1d82cd.svg" id="r5"]
+[ext_resource type="SpriteFrames" path="res://art/eye_blink.tres" id="r6"]
+[ext_resource type="Texture2D" path="res://art/shape_62e5421b3482.svg" id="r7"]
+[ext_resource type="PackedScene" path="res://screens/bedroom_panorama.tscn" id="room"]
+
+[node name="bedroom_dresser" type="Node2D"]
+metadata/figma_node = "565:725"
+
+[node name="Panorama" parent="." instance=ExtResource("room")]
+
+[node name="tumba_png_1_1" type="Sprite2D" parent="Panorama"]
+texture = ExtResource("r2")
+centered = false
+
+[node name="ellipse_1_4" type="Sprite2D" parent="Panorama"]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 1141.72724, 678.72724)
+
+[node name="eye_vvv_1_5" type="AnimatedSprite2D" parent="Panorama"]
+sprite_frames = ExtResource("r6")
+animation = &"inspect"
+autoplay = &"inspect"
+centered = false
+transform = Transform2D(0.11442, 0, 0, 0.11442, 1129, 666)
+
+[node name="ellipse_4_6" type="Sprite2D" parent="Panorama"]
+texture = ExtResource("r7")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 1185, 716)
+
+[node name="mobile_close_3_2" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 872)
+
+[node name="ikonka_portreta_nejtral_no_3_3" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 879)

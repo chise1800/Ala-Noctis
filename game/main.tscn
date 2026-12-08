@@ -11,10 +11,3 @@ script = ExtResource("1")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 layer = 8
-
-[node name="KeyboardFocus" type="ReferenceRect" parent="Interface"]
-visible = false
-mouse_filter = 2
-border_color = Color(0.94, 0.33, 0.28, 1)
-border_width = 3.0
-editor_only = false

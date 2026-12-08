@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/rooms_ldthmmmmmmmmmmmmmmmm_83f1cbb.jpg" id="backdrop"]
+
+[node name="Panorama" type="Sprite2D"]
+position = Vector2(0, 145.178979436)
+scale = Vector2(0.7311500381, 0.7311500381)
+texture = ExtResource("backdrop")
+centered = false

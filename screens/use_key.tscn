@@ -1,6 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://art/rooms_ldthmmmmmmmmmmmmmmmm_83f1cbb.jpg" id="r1"]
 [ext_resource type="Texture2D" path="res://art/tumba_png_4b990df.webp" id="r2"]
 [ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r3"]
 [ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r4"]
@@ -8,23 +7,16 @@
 [ext_resource type="Script" path="res://game/lettering.gd" id="r6"]
 [ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r7"]
 [ext_resource type="FontFile" path="res://fonts/device_text.ttf" id="r8"]
+[ext_resource type="PackedScene" path="res://screens/bedroom_panorama.tscn" id="room"]
 
 [node name="use_key" type="Node2D"]
 metadata/figma_node = "596:226"
 
-[node name="room_tp_nev_s_1_0" type="Sprite2D" parent="."]
-texture = ExtResource("r1")
-centered = false
-region_enabled = true
-region_rect = Rect2(706.459, 0, 1920, 1080)
-region_filter_clip_enabled = true
+[node name="Panorama" parent="." instance=ExtResource("room")]
 
-[node name="tumba_png_1_1" type="Sprite2D" parent="."]
+[node name="tumba_png_1_1" type="Sprite2D" parent="Panorama"]
 texture = ExtResource("r2")
 centered = false
-region_enabled = true
-region_rect = Rect2(706, 0, 1214, 1080)
-region_filter_clip_enabled = true
 
 [node name="mobile_close_3_2" type="Sprite2D" parent="."]
 texture = ExtResource("r3")

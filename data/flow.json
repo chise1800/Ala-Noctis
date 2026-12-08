@@ -20,163 +20,14 @@
       "type": "NAVIGATE",
       "to": "574:86",
       "time": 0.2
-     },
-     {
-      "event": "ON_HOVER",
-      "type": "NAVIGATE",
-      "to": "490:163",
-      "time": 0.16
      }
-    ]
-   },
-   {
-    "r": [
-     0,
-     622,
-     894,
-     205
     ],
-    "label": "Settings",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "@settings",
-      "time": 0.2
-     },
-     {
-      "event": "ON_HOVER",
-      "type": "NAVIGATE",
-      "to": "490:206",
-      "time": 0.16
-     }
-    ]
-   },
-   {
-    "r": [
-     0,
-     842,
-     894,
-     220
+    "hover": [
+     "NewGameBrushRed"
     ],
-    "label": "Exit",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "@quit",
-      "time": 0.2
-     },
-     {
-      "event": "ON_HOVER",
-      "type": "NAVIGATE",
-      "to": "490:227",
-      "time": 0.16
-     }
-    ]
-   }
-  ]
- },
- "490:163": {
-  "scene": "res://screens/menu_new_game.tscn",
-  "size": [
-   1920,
-   1080
-  ],
-  "hits": [
-   {
-    "r": [
-     0,
-     402,
-     894,
-     220
-    ],
-    "label": "New game",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "574:86",
-      "time": 0.2
-     }
-    ]
-   },
-   {
-    "r": [
-     0,
-     622,
-     894,
-     205
-    ],
-    "label": "Settings",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "@settings",
-      "time": 0.2
-     },
-     {
-      "event": "ON_HOVER",
-      "type": "NAVIGATE",
-      "to": "490:206",
-      "time": 0.16
-     }
-    ]
-   },
-   {
-    "r": [
-     0,
-     842,
-     894,
-     220
-    ],
-    "label": "Exit",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "@quit",
-      "time": 0.2
-     },
-     {
-      "event": "ON_HOVER",
-      "type": "NAVIGATE",
-      "to": "490:227",
-      "time": 0.16
-     }
-    ]
-   }
-  ]
- },
- "490:206": {
-  "scene": "res://screens/menu_settings.tscn",
-  "size": [
-   1920,
-   1080
-  ],
-  "hits": [
-   {
-    "r": [
-     0,
-     402,
-     894,
-     220
-    ],
-    "label": "New game",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "574:86",
-      "time": 0.2
-     },
-     {
-      "event": "ON_HOVER",
-      "type": "NAVIGATE",
-      "to": "490:163",
-      "time": 0.16
-     }
+    "gaze": [
+     -45,
+     -16
     ]
    },
    {
@@ -194,84 +45,13 @@
       "to": "@settings",
       "time": 0.2
      }
-    ]
-   },
-   {
-    "r": [
-     0,
-     842,
-     894,
-     220
     ],
-    "label": "Exit",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "@quit",
-      "time": 0.2
-     },
-     {
-      "event": "ON_HOVER",
-      "type": "NAVIGATE",
-      "to": "490:227",
-      "time": 0.16
-     }
-    ]
-   }
-  ]
- },
- "490:227": {
-  "scene": "res://screens/menu_exit.tscn",
-  "size": [
-   1920,
-   1080
-  ],
-  "hits": [
-   {
-    "r": [
-     0,
-     402,
-     894,
-     220
+    "hover": [
+     "SettingsBrushRed"
     ],
-    "label": "New game",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "574:86",
-      "time": 0.2
-     },
-     {
-      "event": "ON_HOVER",
-      "type": "NAVIGATE",
-      "to": "490:163",
-      "time": 0.16
-     }
-    ]
-   },
-   {
-    "r": [
-     0,
-     622,
-     894,
-     205
-    ],
-    "label": "Settings",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "@settings",
-      "time": 0.2
-     },
-     {
-      "event": "ON_HOVER",
-      "type": "NAVIGATE",
-      "to": "490:206",
-      "time": 0.16
-     }
+    "gaze": [
+     -47,
+     3
     ]
    },
    {
@@ -289,6 +69,13 @@
       "to": "@quit",
       "time": 0.2
      }
+    ],
+    "hover": [
+     "ExitBrushRed"
+    ],
+    "gaze": [
+     -45,
+     23
     ]
    }
   ]
@@ -906,7 +693,7 @@
   "hits": [
    {
     "r": [
-     334,
+     687,
      756,
      964,
      324
@@ -919,7 +706,8 @@
       "to": "472:12",
       "time": 0.3
      }
-    ]
+    ],
+    "space": "panorama"
    }
   ]
  },
@@ -932,7 +720,7 @@
   "hits": [
    {
     "r": [
-     334,
+     687,
      756,
      964,
      324
@@ -945,11 +733,12 @@
       "to": "472:12",
       "time": 0.3
      }
-    ]
+    ],
+    "space": "panorama"
    },
    {
     "r": [
-     347,
+     700,
      759,
      951,
      400
@@ -962,11 +751,12 @@
       "to": "472:59",
       "time": 0.4
      }
-    ]
+    ],
+    "space": "panorama"
    },
    {
     "r": [
-     1358,
+     1711,
      297,
      399,
      570
@@ -979,7 +769,8 @@
       "to": "472:83",
       "time": 0.4
      }
-    ]
+    ],
+    "space": "panorama"
    },
    {
     "r": [
@@ -1126,7 +917,7 @@
   "hits": [
    {
     "r": [
-     334,
+     687,
      756,
      964,
      324
@@ -1139,7 +930,8 @@
       "to": "472:12",
       "time": 0.3
      }
-    ]
+    ],
+    "space": "panorama"
    }
   ]
  },
@@ -1221,7 +1013,7 @@
   ]
  },
  "560:449": {
-  "scene": "res://screens/bedroom_left.tscn",
+  "scene": "res://screens/bedroom.tscn",
   "size": [
    1920,
    1080
@@ -1250,23 +1042,6 @@
    },
    {
     "r": [
-     1689,
-     294,
-     231,
-     578
-    ],
-    "label": "Rectangle 20",
-    "a": [
-     {
-      "event": "MOUSE_ENTER",
-      "type": "NAVIGATE",
-      "to": "560:718",
-      "time": 1.25
-     }
-    ]
-   },
-   {
-    "r": [
      676,
      741,
      954,
@@ -1280,7 +1055,8 @@
       "to": "565:725",
       "time": 0.3
      }
-    ]
+    ],
+    "space": "panorama"
    },
    {
     "r": [
@@ -1297,7 +1073,26 @@
       "to": "572:269",
       "time": 1.022
      }
-    ]
+    ],
+    "space": "panorama"
+   },
+   {
+    "r": [
+     2186,
+     239,
+     278,
+     737
+    ],
+    "label": "Rectangle 35",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "596:178",
+      "time": 1.022
+     }
+    ],
+    "space": "panorama"
    }
   ]
  },
@@ -1370,89 +1165,8 @@
    }
   ]
  },
- "560:718": {
-  "scene": "res://screens/bedroom_right.tscn",
-  "size": [
-   1920,
-   1080
-  ],
-  "hits": [
-   {
-    "r": [
-     1689,
-     872,
-     208,
-     208
-    ],
-    "label": "mobile close 3",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "OVERLAY",
-      "to": "560:701",
-      "time": 1.022,
-      "offset": [
-       -632,
-       -943
-      ]
-     }
-    ]
-   },
-   {
-    "r": [
-     3,
-     0,
-     231,
-     1080
-    ],
-    "label": "Rectangle 20",
-    "a": [
-     {
-      "event": "MOUSE_ENTER",
-      "type": "NAVIGATE",
-      "to": "560:449",
-      "time": 1.25
-     }
-    ]
-   },
-   {
-    "r": [
-     43,
-     767,
-     873,
-     302
-    ],
-    "label": "Rectangle 21",
-    "a": [
-     {
-      "event": "ON_HOVER",
-      "type": "NAVIGATE",
-      "to": "565:732",
-      "time": 0.3
-     }
-    ]
-   },
-   {
-    "r": [
-     1480,
-     239,
-     278,
-     737
-    ],
-    "label": "Rectangle 35",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "596:178",
-      "time": 1.022
-     }
-    ]
-   }
-  ]
- },
  "565:725": {
-  "scene": "res://screens/bedroom_dresser_left.tscn",
+  "scene": "res://screens/bedroom_dresser.tscn",
   "size": [
    1920,
    1080
@@ -1494,7 +1208,8 @@
       "to": "472:12",
       "time": 1.022
      }
-    ]
+    ],
+    "space": "panorama"
    }
   ]
  },
@@ -1703,53 +1418,6 @@
    }
   ]
  },
- "565:732": {
-  "scene": "res://screens/bedroom_dresser_right.tscn",
-  "size": [
-   1920,
-   1080
-  ],
-  "hits": [
-   {
-    "r": [
-     1689,
-     872,
-     208,
-     208
-    ],
-    "label": "mobile close 3",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "OVERLAY",
-      "to": "560:701",
-      "time": 1.022,
-      "offset": [
-       -632,
-       -943
-      ]
-     }
-    ]
-   },
-   {
-    "r": [
-     6,
-     741,
-     954,
-     339
-    ],
-    "label": "Rectangle 21",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "472:12",
-      "time": 1.022
-     }
-    ]
-   }
-  ]
- },
  "596:178": {
   "scene": "res://screens/frame_596_178.tscn",
   "size": [
@@ -1775,23 +1443,6 @@
        -632,
        -943
       ]
-     }
-    ]
-   },
-   {
-    "r": [
-     3,
-     0,
-     231,
-     1080
-    ],
-    "label": "Rectangle 20",
-    "a": [
-     {
-      "event": "MOUSE_ENTER",
-      "type": "NAVIGATE",
-      "to": "560:449",
-      "time": 1.25
      }
     ]
    },
@@ -2161,23 +1812,6 @@
    },
    {
     "r": [
-     3,
-     0,
-     231,
-     1080
-    ],
-    "label": "Rectangle 20",
-    "a": [
-     {
-      "event": "MOUSE_ENTER",
-      "type": "NAVIGATE",
-      "to": "560:449",
-      "time": 1.25
-     }
-    ]
-   },
-   {
-    "r": [
      1432,
      968,
      76,
@@ -2194,7 +1828,7 @@
      {
       "event": "ON_CLICK",
       "type": "NAVIGATE",
-      "to": "560:718",
+      "to": "560:449",
       "time": 0.3
      }
     ],
@@ -3825,23 +3459,6 @@
   "hits": [
    {
     "r": [
-     1689,
-     294,
-     231,
-     578
-    ],
-    "label": "Rectangle 20",
-    "a": [
-     {
-      "event": "MOUSE_ENTER",
-      "type": "NAVIGATE",
-      "to": "586:377",
-      "time": 1.25
-     }
-    ]
-   },
-   {
-    "r": [
      157,
      267,
      242,
@@ -3855,7 +3472,8 @@
       "to": "586:345",
       "time": 1.022
      }
-    ]
+    ],
+    "space": "panorama"
    },
    {
     "r": [
@@ -3877,6 +3495,24 @@
       ]
      }
     ]
+   },
+   {
+    "r": [
+     2186,
+     239,
+     278,
+     737
+    ],
+    "label": "Rectangle 35",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "596:209",
+      "time": 1.022
+     }
+    ],
+    "space": "panorama"
    }
   ]
  },
@@ -3985,70 +3621,6 @@
       "event": "ON_CLICK",
       "type": "NAVIGATE",
       "to": "586:345",
-      "time": 1.022
-     }
-    ]
-   }
-  ]
- },
- "586:377": {
-  "scene": "res://screens/frame_586_377.tscn",
-  "size": [
-   1920,
-   1080
-  ],
-  "hits": [
-   {
-    "r": [
-     3,
-     0,
-     231,
-     1080
-    ],
-    "label": "Rectangle 20",
-    "a": [
-     {
-      "event": "MOUSE_ENTER",
-      "type": "NAVIGATE",
-      "to": "586:368",
-      "time": 1.25
-     }
-    ]
-   },
-   {
-    "r": [
-     1689,
-     872,
-     208,
-     208
-    ],
-    "label": "mobile close 3",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "OVERLAY",
-      "to": "586:398",
-      "time": 1.022,
-      "offset": [
-       -604,
-       -926
-      ]
-     }
-    ]
-   },
-   {
-    "r": [
-     1480,
-     239,
-     278,
-     737
-    ],
-    "label": "Rectangle 35",
-    "a": [
-     {
-      "event": "ON_CLICK",
-      "type": "NAVIGATE",
-      "to": "596:209",
       "time": 1.022
      }
     ]
@@ -4229,7 +3801,7 @@
      {
       "event": "ON_CLICK",
       "type": "NAVIGATE",
-      "to": "586:377",
+      "to": "586:368",
       "time": 0.3
      }
     ],
@@ -4448,7 +4020,7 @@
    },
    {
     "r": [
-     1498,
+     2204,
      227,
      295,
      747
@@ -4461,7 +4033,8 @@
       "to": "601:309",
       "time": 1.022
      }
-    ]
+    ],
+    "space": "panorama"
    }
   ]
  },

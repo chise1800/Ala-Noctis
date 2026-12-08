@@ -26,6 +26,62 @@ func step(target: String, event: String = "ON_CLICK") -> void:
 	var from := str(game.shown_id)
 	check(activate(target, event), "Cannot take %s from %s to %s (got %s)" % [event, from, target, game.shown_id])
 
+func check_tab() -> void:
+	var view: Viewport = game.get_viewport()
+	var before_screen: String = game.shown_id
+	var before_phone: String = game.phone_id
+	var before_highlight: Dictionary = game.highlighted.duplicate()
+	var before_focus := view.gui_get_focus_owner()
+	for reverse in [false, true]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_TAB
+		event.shift_pressed = reverse
+		event.pressed = true
+		view.push_input(event, true)
+		event.pressed = false
+		view.push_input(event, true)
+		check(game.shown_id == before_screen and game.phone_id == before_phone
+			and game.highlighted == before_highlight and view.gui_get_focus_owner() == before_focus,
+			"Tab moved focus or changed the scene in " + before_screen)
+
+func check_menu() -> void:
+	var menu: Node2D = game.current_screen
+	var resting: Dictionary = {}
+	for child in menu.get_children():
+		if child is Node2D and child.name != &"Eyes":
+			resting[child.name] = child.transform
+	for hit in game.current_hits:
+		game.move_pointer(game.hit_rect(hit).get_center())
+		if not game.reduce_motion:
+			await menu.gaze_tween.finished
+		check(game.current_screen == menu, "Hover replaced the main menu")
+		for path in resting:
+			check(menu.get_node(NodePath(path)).transform == resting[path], "Hover moved " + str(path))
+		for other in game.current_hits:
+			var red := menu.get_node(NodePath(other.hover[0])) as Sprite2D
+			var brush := menu.get_node(NodePath(str(other.hover[0]).trim_suffix("Red"))) as Sprite2D
+			check(red.visible == (hit == other) and red.transform == brush.transform and red.region_rect == brush.region_rect,
+				"Incorrect highlight on " + str(other.label))
+		check(menu.get_node("Eyes").position.is_equal_approx(Vector2(hit.gaze[0], hit.gaze[1])), "Lost the menu gaze on " + str(hit.label))
+		check_tab()
+	game.move_pointer(Vector2(1200, 300))
+	if not game.reduce_motion:
+		await menu.gaze_tween.finished
+	check(menu.get_node("Eyes").position.is_zero_approx() and game.highlighted.is_empty(), "Menu hover did not reset")
+
+func check_bedroom() -> void:
+	var screen: Node2D = game.current_screen
+	var panorama := screen.get_node("Panorama") as Sprite2D
+	var art_bounds := panorama.transform * panorama.get_rect()
+	var viewport_bounds := Rect2(0, 0, 1920, 1080)
+	check(not panorama.region_enabled and panorama.texture.get_size() == Vector2(2626, 1080), "Bedroom panorama is cropped")
+	check(viewport_bounds.grow(0.01).encloses(art_bounds) and is_equal_approx(art_bounds.size.x, viewport_bounds.size.x)
+		and is_equal_approx(panorama.scale.x, panorama.scale.y), "Bedroom artwork does not fit at its original aspect ratio")
+	for x in [2, 1918, 2]:
+		game.move_pointer(Vector2(x, 540))
+		check(game.current_screen == screen, "Bedroom camera changed at the edge")
+	check_tab()
+
 func run(owner_game: Node) -> void:
 	game = owner_game
 	for id in game.flow:
@@ -33,7 +89,7 @@ func run(owner_game: Node) -> void:
 		check(screen != null and screen.get_child_count() > 0, "Empty screen " + id)
 		if screen == null: continue
 		for h in game.flow[id].hits:
-			var rect: Rect2 = game.hit_rect(h)
+			var rect: Rect2 = game.hit_rect(h, screen)
 			check(rect.has_area(), "Empty hotspot in " + id)
 			for a in h.a:
 				if a.type in ["NAVIGATE", "OVERLAY", "PHONE"] and not str(a.to).begins_with("@"):
@@ -42,15 +98,33 @@ func run(owner_game: Node) -> void:
 				check(screen.has_node(NodePath(path)), "Missing visual state " + path)
 		screen.free()
 	game.go_to(game.MENU)
+	check(ProjectSettings.get_setting("display/window/size/mode") == Window.MODE_FULLSCREEN, "Fresh installs must start fullscreen")
+	await check_menu()
 	game.move_pointer(Vector2(320, 705))
 	game.click_at(Vector2(320, 705))
 	check(game.modal != null, "Settings button did not open")
+	check_tab()
+	game.modal.choices.get_child(0).grab_focus()
+	check_tab()
 	game.close_panel()
 	game.move_pointer(Vector2(320, 500))
 	step(game.DAY_ONE)
 	step("574:88", "AFTER_TIMEOUT")
 	step(game.BEDROOM, "AFTER_TIMEOUT")
+	check_bedroom()
+	game.click_at(Vector2(1700, 590))
+	check(game.shown_id == "596:178", "Right door did not respond on day one")
+	step("596:193")
+	step(game.BEDROOM)
+	game.move_pointer(Vector2(845, 809))
+	check(game.shown_id == "565:725", "Nightstand hover missed its artwork")
+	game.move_pointer(Vector2(1700, 590))
+	check(game.shown_id == game.BEDROOM, "Leaving the nightstand moved the camera")
+	game.click_at(Vector2(203, 560))
+	check(game.shown_id == "572:269", "Left door did not respond on day one")
+	game.go_to(game.BEDROOM)
 	step(game.PHONE_ONE)
+	check_tab()
 	step("560:642")
 	step(game.PHONE_ONE)
 	step("560:524")
@@ -96,8 +170,14 @@ func run(owner_game: Node) -> void:
 	check(game.day == 2, "Second day failed")
 	step("586:345", "MOUSE_ENTER")
 	step("586:368")
-	step("586:377", "MOUSE_ENTER")
-	step("596:209")
+	check_bedroom()
+	step(game.PHONE_TWO)
+	game.close_phone()
+	game.click_at(Vector2(203, 560))
+	check(game.shown_id == "586:345", "Left door did not respond on day two")
+	step("586:368")
+	game.click_at(Vector2(1700, 590))
+	check(game.shown_id == "596:209", "Could not use the key from the single bedroom view")
 	step(game.USE_KEY)
 	check(game.door_open and not game.has_key, "Key was not consumed")
 	step("601:266", "AFTER_TIMEOUT")
@@ -108,7 +188,7 @@ func run(owner_game: Node) -> void:
 	game.start_game()
 	check(not game.has_key and not game.has_beer and not game.door_open and game.day == 1, "A new game retained inventory")
 	game.go_to(game.DAY_TWO)
-	game.go_to("586:377")
+	game.go_to("586:368")
 	activate("596:209")
 	check(game.shown_id == "596:178", "Locked door opened without a key")
 	game.go_to(game.REFRIGERATOR_TWO)

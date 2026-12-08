@@ -1,33 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://art/rooms_tumba_95a761c.jpg" id="r1"]
-[ext_resource type="Texture2D" path="res://art/rooms_table_8f74ca6.jpg" id="r2"]
 [ext_resource type="Texture2D" path="res://art/rooms_9d5f1a1.jpg" id="r3"]
 [ext_resource type="Texture2D" path="res://art/mobile_open_8779f65.webp" id="r4"]
 [ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r5"]
 [ext_resource type="Texture2D" path="res://art/phone_350a120.webp" id="r6"]
+[ext_resource type="PackedScene" path="res://screens/bedroom_panorama.tscn" id="room"]
 
 [node name="character_phone" type="Node2D"]
 metadata/figma_node = "517:20"
 
-[node name="hud_telefon_0" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
-color = Color(1, 1, 1, 1)
-
-[node name="rooms_tumba_1_1" type="Sprite2D" parent="."]
-texture = ExtResource("r1")
-centered = false
-transform = Transform2D(1, 0, 0, 1, -353, 0)
-
-[node name="rooms_tumba_1_2" type="Sprite2D" parent="."]
-texture = ExtResource("r2")
-centered = false
-transform = Transform2D(1, 0, 0, 1, -353, 0)
-
-[node name="rooms_tumba_1_3" type="Sprite2D" parent="."]
+[node name="Panorama" parent="." instance=ExtResource("room")]
 texture = ExtResource("r3")
-centered = false
-transform = Transform2D(1, 0, 0, 1, -353, 0)
 
 [node name="mobile_close_3_4" type="Sprite2D" parent="."]
 texture = ExtResource("r4")

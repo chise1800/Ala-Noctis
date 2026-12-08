@@ -36,15 +36,15 @@ func setup(owner_game: Node, mode: String) -> void:
 		var video := make_button("Fullscreen   " + ("On" if fullscreen else "Off"))
 		video.pressed.connect(func() -> void:
 			var enable := DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if enable else DisplayServer.WINDOW_MODE_WINDOWED)
+			game.set_fullscreen(enable)
 			video.text = "Fullscreen   " + ("On" if enable else "Off")
-			game.save_settings()
+			game.save_settings(enable)
 		)
 		var motion := make_button("Reduced motion   " + ("On" if game.reduce_motion else "Off"))
 		motion.pressed.connect(func() -> void:
 			game.reduce_motion = not game.reduce_motion
 			motion.text = "Reduced motion   " + ("On" if game.reduce_motion else "Off")
-			game.save_settings()
+			game.save_settings(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
 		)
 		var back := make_button("Back")
 		back.pressed.connect(func() -> void:
@@ -59,11 +59,10 @@ func setup(owner_game: Node, mode: String) -> void:
 			game.go_to(game.MENU)
 		)
 	var help := Label.new()
-	help.text = "Mouse to explore  /  Tab and Enter to select  /  Esc to return"
+	help.text = "Click to explore  /  Esc to return"
 	help.add_theme_font_size_override("font_size", 28)
 	help.add_theme_color_override("font_color", Color("#b9b3af"))
 	panel.add_child(help)
-	(choices.get_child(0) as Button).grab_focus()
 
 func make_button(caption: String) -> Button:
 	var button := Button.new()

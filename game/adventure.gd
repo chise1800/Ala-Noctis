@@ -12,6 +12,7 @@ const FOUND_KEY := "574:231"
 const FOUND_BEER := "574:234"
 const USE_KEY := "596:226"
 const UI := preload("res://game/panels.gd")
+const TitleMenu := preload("res://game/title_menu.gd")
 
 var flow: Dictionary
 var current_id := ""
@@ -24,11 +25,6 @@ var phone_screen: Node2D
 var current_hits: Array = []
 var phone_hits: Array = []
 var highlighted: Dictionary = {}
-var focus_index := -1:
-	set(value):
-		focus_index = value
-		if is_node_ready():
-			_update_focus_mark()
 var day := 1
 var has_key := false
 var has_beer := false
@@ -39,6 +35,9 @@ var reduce_motion := false
 var modal: Control
 var timer_serial := 0
 var scene_cache: Dictionary = {}
+@onready var windowed_size := Vector2i(
+	ProjectSettings.get_setting("display/window/size/window_width_override"),
+	ProjectSettings.get_setting("display/window/size/window_height_override"))
 
 func _ready() -> void:
 	flow = JSON.parse_string(FileAccess.get_file_as_string("res://data/flow.json"))
@@ -46,8 +45,8 @@ func _ready() -> void:
 	var config := ConfigFile.new()
 	if config.load("user://settings.cfg") == OK:
 		reduce_motion = bool(config.get_value("display", "reduce_motion", false))
-		if not testing and bool(config.get_value("display", "fullscreen", false)):
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		if config.has_section_key("display", "fullscreen"):
+			set_fullscreen(bool(config.get_value("display", "fullscreen")))
 	if DisplayServer.get_name() != "headless":
 		Input.set_custom_mouse_cursor(preload("res://art/inspect_cursor.png"), Input.CURSOR_POINTING_HAND, Vector2(2, 3))
 	if "--flow=1" in OS.get_cmdline_user_args() and not testing:
@@ -123,9 +122,8 @@ func _show_screen(id: String, seconds: float) -> void:
 			if find_action(extra, "ON_CLICK").get("to", "") != "472:12":
 				current_hits.append(extra)
 	if reduce_motion:
-		for layer in current_screen.get_children():
-			if layer is AnimatedSprite2D:
-				layer.stop()
+		for sprite in current_screen.find_children("*", "AnimatedSprite2D", true, false):
+			(sprite as AnimatedSprite2D).stop()
 	if id == REFRIGERATOR_TWO and not (has_key or door_open):
 		current_hits.append(_action_area(Rect2(910, 590, 500, 360), FOUND_KEY, "Living room key"))
 	if old != null and is_instance_valid(old):
@@ -134,7 +132,6 @@ func _show_screen(id: String, seconds: float) -> void:
 			old.queue_free()
 		else:
 			_animate_change(old, current_screen, seconds)
-	focus_index = -1
 	_schedule_timer(id)
 
 func _animate_change(old: Node2D, fresh: Node2D, seconds: float) -> void:
@@ -181,9 +178,14 @@ func _action_area(rect: Rect2, to: String, label: String) -> Dictionary:
 	return {"r":[rect.position.x, rect.position.y, rect.size.x, rect.size.y], "label":label,
 		"a":[{"event":"ON_CLICK", "type":"NAVIGATE", "to":to, "time":0.2}]}
 
-func hit_rect(hit: Dictionary) -> Rect2:
+func hit_rect(hit: Dictionary, screen: Node2D = null) -> Rect2:
 	var area: Array = hit.r
-	return Rect2(float(area[0]), float(area[1]), float(area[2]), float(area[3]))
+	var rect := Rect2(float(area[0]), float(area[1]), float(area[2]), float(area[3]))
+	if hit.get("space", "") == "panorama":
+		var view := screen if screen != null else current_screen
+		var panorama := view.get_node("Panorama") as Sprite2D
+		return panorama.transform * rect
+	return rect
 
 func targets() -> Array:
 	return phone_hits if phone_screen else current_hits
@@ -212,6 +214,9 @@ func highlight(hit: Dictionary) -> void:
 	var active := phone_screen if phone_screen else current_screen
 	if active == null:
 		return
+	if active is TitleMenu:
+		var gaze: Array = hit.get("gaze", [0, 0])
+		active.set_gaze(Vector2(gaze[0], gaze[1]), reduce_motion)
 	for name_in_scene in hit.get("normal", []):
 		var node := active.get_node_or_null(NodePath(name_in_scene))
 		if node: node.visible = false
@@ -297,8 +302,6 @@ func dispatch(a: Dictionary, h: Dictionary) -> void:
 						id = "601:292"
 					elif id == "596:209" and not has_key:
 						id = "596:178"
-					elif id == "560:718" and day == 2:
-						id = "586:377"
 					elif id == "560:449" and day == 2:
 						id = "586:368"
 					elif id == "569:231" and day == 2 and shown_id == FOUND_KEY:
@@ -317,7 +320,6 @@ func open_phone(id: String, animate: bool) -> void:
 	$Phone.add_child(phone_screen)
 	phone_screen.position = phone_origin
 	phone_hits = flow[id].hits
-	focus_index = -1
 	if id in PHONE_INVENTORIES:
 		_populate_inventory()
 	if animate and not (testing or reduce_motion):
@@ -346,7 +348,6 @@ func close_phone() -> void:
 	phone_screen = null
 	phone_id = ""
 	phone_hits = []
-	focus_index = -1
 
 func open_panel(kind: String) -> void:
 	timer_serial += 1
@@ -355,7 +356,6 @@ func open_panel(kind: String) -> void:
 	modal = UI.new()
 	$Interface.add_child(modal)
 	modal.setup(self, kind)
-	focus_index = -1
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func close_panel() -> void:
@@ -365,18 +365,24 @@ func close_panel() -> void:
 		modal = null
 	_schedule_timer(shown_id)
 
-func save_settings() -> void:
+func set_fullscreen(enabled: bool) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var window := get_window()
+	var mode := Window.MODE_FULLSCREEN if enabled else Window.MODE_WINDOWED
+	if window.mode == mode:
+		return
+	if window.mode == Window.MODE_WINDOWED:
+		windowed_size = window.size
+	window.mode = mode
+	if not enabled:
+		window.size = windowed_size.min(DisplayServer.screen_get_usable_rect(window.current_screen).size)
+
+func save_settings(fullscreen: bool) -> void:
 	var config := ConfigFile.new()
-	config.set_value("display", "fullscreen", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
+	config.set_value("display", "fullscreen", fullscreen)
 	config.set_value("display", "reduce_motion", reduce_motion)
 	config.save("user://settings.cfg")
-
-func _focus_options() -> Array:
-	var result: Array = []
-	for h in targets():
-		if not find_action(h, "ON_CLICK").is_empty() or not find_action(h, "ON_HOVER", "NAVIGATE").is_empty() or not find_action(h, "MOUSE_ENTER", "NAVIGATE").is_empty():
-			result.append(h)
-	return result
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
@@ -391,32 +397,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if modal:
 		return
 	if event is InputEventMouseMotion:
-		focus_index = -1
-		queue_redraw()
 		move_pointer(event.position)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		click_at(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
-		var options := _focus_options()
-		if event.keycode == KEY_TAB and not options.is_empty():
-			focus_index = posmod(focus_index + (-1 if event.shift_pressed else 1), options.size())
-			highlight(options[focus_index])
-			queue_redraw()
-		elif event.keycode in [KEY_ENTER, KEY_SPACE]:
-			if focus_index >= 0 and focus_index < options.size():
-				var h: Dictionary = options[focus_index]
-				var a := find_action(h, "ON_CLICK")
-				if not a.is_empty(): dispatch(a, h)
-				else: move_pointer(hit_rect(h).get_center() + (phone_origin if phone_screen else Vector2.ZERO))
-			elif flow[shown_id].has("timer"):
-				dispatch(flow[shown_id].timer, {})
-
-func _update_focus_mark() -> void:
-	var mark: ReferenceRect = $Interface/KeyboardFocus
-	mark.visible = focus_index >= 0 and not modal
-	if mark.visible:
-		var options := _focus_options()
-		if focus_index < options.size():
-			var rect := hit_rect(options[focus_index])
-			mark.position = rect.position + (phone_origin if phone_screen else Vector2.ZERO)
-			mark.size = rect.size
+		if event.keycode in [KEY_ENTER, KEY_SPACE] and flow[shown_id].has("timer"):
+			dispatch(flow[shown_id].timer, {})
