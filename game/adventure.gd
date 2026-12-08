@@ -14,6 +14,8 @@ const USE_KEY := "596:226"
 const UI := preload("res://game/panels.gd")
 const TitleMenu := preload("res://game/title_menu.gd")
 
+var arthur := preload("res://game/arthur.gd").new()
+
 var flow: Dictionary
 var current_id := ""
 var shown_id := ""
@@ -40,6 +42,8 @@ var scene_cache: Dictionary = {}
 	ProjectSettings.get_setting("display/window/size/window_height_override"))
 
 func _ready() -> void:
+	arthur.name = "Arthur"
+	add_child(arthur)
 	flow = JSON.parse_string(FileAccess.get_file_as_string("res://data/flow.json"))
 	testing = "--verify" in OS.get_cmdline_user_args()
 	var config := ConfigFile.new()
@@ -76,7 +80,11 @@ func _clear_layer(parent: Node) -> void:
 		parent.remove_child(child)
 		child.queue_free()
 
+func _process(delta: float) -> void:
+	arthur.advance(delta, modal != null or phone_screen != null, reduce_motion)
+
 func start_game() -> void:
+	arthur.reset_walk()
 	day = 1
 	has_key = false
 	has_beer = false
@@ -114,6 +122,7 @@ func _show_screen(id: String, seconds: float) -> void:
 			$Stage.remove_child(child)
 			child.queue_free()
 	$Stage.add_child(current_screen)
+	arthur.enter_screen(current_screen, self)
 	shown_id = id
 	current_hits = flow[id].hits.duplicate(true)
 	if id == "421:10":
@@ -280,6 +289,8 @@ func click_at(pos: Vector2) -> void:
 				if not a.is_empty() and hit_rect(h).has_point(point):
 					dispatch(a, h)
 					return
+		if shown_id == before:
+			arthur.walk_to(pos)
 
 func dispatch(a: Dictionary, h: Dictionary) -> void:
 	var id := str(a.to)

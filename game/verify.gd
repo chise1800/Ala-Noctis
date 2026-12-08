@@ -69,7 +69,32 @@ func check_menu() -> void:
 		await menu.gaze_tween.finished
 	check(menu.get_node("Eyes").position.is_zero_approx() and game.highlighted.is_empty(), "Menu hover did not reset")
 
+func check_actor(expected_room: StringName) -> void:
+	var actor: AnimatedSprite2D = game.arthur
+	check(actor.is_visible_in_tree() and game.current_screen.is_ancestor_of(actor)
+		and game.arthur.room == expected_room, "Missing Arthur in " + str(game.shown_id))
+	for clip in [&"walk_left", &"walk_right", &"idle"]:
+		check(actor.sprite_frames.get_frame_count(clip) > 1, "Missing frames for " + str(clip))
+
+func check_walk() -> void:
+	var actor = game.arthur
+	var start: float = actor.world_x
+	game.click_at(Vector2(1350, 815))
+	actor.advance(0.1, false, false)
+	check(actor.world_x > start and actor.animation == &"walk_right", "Floor click did not start right walk")
+	var previous: float = actor.world_x
+	game.open_panel("pause")
+	game._process(0.2)
+	check(is_equal_approx(actor.world_x, previous) and actor.speed_scale == 0.0, "Arthur moved during pause")
+	game.close_panel()
+	game.click_at(Vector2(370, 815))
+	actor.advance(0.1, false, false)
+	check(actor.world_x < previous and actor.animation == &"walk_left", "Floor click did not start left walk")
+	actor.advance(5.0, false, false)
+	check(is_equal_approx(actor.world_x, actor.target_x) and actor.animation == &"idle", "Arthur did not stop at the click")
+
 func check_bedroom() -> void:
+	check_actor(&"bedroom")
 	var screen: Node2D = game.current_screen
 	var panorama := screen.get_node("Panorama") as Sprite2D
 	var art_bounds := panorama.transform * panorama.get_rect()
@@ -112,6 +137,7 @@ func run(owner_game: Node) -> void:
 	step("574:88", "AFTER_TIMEOUT")
 	step(game.BEDROOM, "AFTER_TIMEOUT")
 	check_bedroom()
+	check_walk()
 	game.click_at(Vector2(1700, 590))
 	check(game.shown_id == "596:178", "Right door did not respond on day one")
 	step("596:193")
@@ -145,6 +171,7 @@ func run(owner_game: Node) -> void:
 	check(game.shown_id == "478:5", "The medicine reappeared in the nightstand")
 	game.go_to(game.BEDROOM)
 	step("572:269")
+	check_actor(&"kitchen")
 	step("572:356", "ON_HOVER")
 	step("569:219")
 	step("569:237")
@@ -184,7 +211,11 @@ func run(owner_game: Node) -> void:
 	step("601:279")
 	step("601:292")
 	step("601:309")
+	check_actor(&"living_room")
+	var left_x: float = game.arthur.global_position.x
 	step("601:320", "MOUSE_ENTER")
+	check_actor(&"living_room")
+	check(is_equal_approx(left_x - game.arthur.global_position.x, 709.0), "Arthur did not move with the living room camera")
 	game.start_game()
 	check(not game.has_key and not game.has_beer and not game.door_open and game.day == 1, "A new game retained inventory")
 	game.go_to(game.DAY_TWO)
