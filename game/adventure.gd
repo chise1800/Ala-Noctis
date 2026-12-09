@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 		if feet.intersects(contact_zone, true):
 			var action := pending_action
 			if arthur.room == &"bedroom" and action.to in ["572:269", "586:345"]:
-				arthur.positions[&"kitchen"] = 1900.0
+				arthur.positions[&"kitchen"] = 1850.0
 			elif arthur.room == &"kitchen" and action.to in [BEDROOM, "586:368"]:
 				arthur.positions[&"bedroom"] = 320.0
 			pending_action = {}
@@ -120,7 +120,7 @@ func interact(action: Dictionary, hit: Dictionary) -> void:
 		bounds.position.y = arthur.FEET_Y - 100
 	contact_zone = bounds
 	pending_action = action
-	arthur.target_x = bounds.get_center().x
+	arthur.target_x = arthur.floor_x(bounds.get_center().x)
 
 
 func start_game() -> void:

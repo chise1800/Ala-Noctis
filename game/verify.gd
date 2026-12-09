@@ -223,6 +223,14 @@ func run(owner_game: Node) -> void:
 	game.go_to(game.BEDROOM)
 	step("572:269")
 	check_actor(&"kitchen")
+	var actor = game.arthur
+	actor.walk_to(actor.backdrop.to_global(Vector2(2196, 930)))
+	actor.advance(10.0, false)
+	check(is_equal_approx(actor.world_x, 1880.0), "Kitchen floor click crossed the doorway")
+	game.go_to(game.BEDROOM)
+	actor.positions[&"kitchen"] = 2022.0
+	game.go_to("572:269")
+	check(is_equal_approx(actor.world_x, 1880.0), "Legacy kitchen position crossed the doorway")
 	step("572:356", "ON_HOVER")
 	step("569:219")
 	step("569:237")

@@ -3,7 +3,12 @@ extends AnimatedSprite2D
 const FRAMES := preload("res://art/arthur/arthur.tres")
 const WALK_SPEED := 460.0
 const FEET_Y := 917.0
-const MARGIN := 175.0
+# Horizontal travel limits at sole height in each original room texture.
+const FLOOR_LIMITS := {
+	&"bedroom": Vector2(300, 2300),
+	&"kitchen": Vector2(175, 1880),
+	&"living_room": Vector2(280, 2310),
+}
 
 var backdrop: Sprite2D
 var room: StringName
@@ -18,7 +23,7 @@ func _ready() -> void:
 	centered = false
 	# All source frames share a canvas. Anchor that canvas at the soles.
 	offset = Vector2(-192, -739)
-	scale = Vector2(0.88, 0.88)
+	scale = Vector2(0.70, 0.70)
 	hide()
 
 func reset_walk() -> void:
@@ -49,7 +54,7 @@ func enter_screen(screen: Node2D, parking: Node2D) -> void:
 	var entered := room != next_room
 	if entered:
 		room = next_room
-		world_x = float(positions.get(room, start_x))
+		world_x = floor_x(float(positions.get(room, start_x)))
 		target_x = world_x
 		play(&"idle")
 	reparent(backdrop, false)
@@ -72,12 +77,16 @@ func camera_target() -> float:
 func place_on_floor() -> void:
 	position = Vector2(world_x, FEET_Y) - camera_origin()
 
+func floor_x(x: float) -> float:
+	var limits: Vector2 = FLOOR_LIMITS[room]
+	return clampf(x, limits.x, limits.y)
+
 func walk_to(point: Vector2) -> void:
 	if backdrop == null:
 		return
 	var local := backdrop.to_local(point) + camera_origin()
 	if local.y >= 790.0 and local.y <= backdrop.texture.get_height():
-		target_x = clampf(local.x, MARGIN, backdrop.texture.get_width() - MARGIN)
+		target_x = floor_x(local.x)
 
 func advance(delta: float, blocked: bool) -> void:
 	if backdrop == null:
