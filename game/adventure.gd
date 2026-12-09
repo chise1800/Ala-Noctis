@@ -35,6 +35,9 @@ var has_key := false
 var has_beer := false
 var door_open := false
 var took_medicine := false
+var declined_medicine := false
+var inspected_desk := false
+var slot_path := "user://progress.json"
 var testing := false
 var reduce_motion := false
 var modal: Control
@@ -49,6 +52,8 @@ func _ready() -> void:
 	add_child(arthur)
 	flow = JSON.parse_string(FileAccess.get_file_as_string("res://data/flow.json"))
 	testing = "--verify" in OS.get_cmdline_user_args()
+	if testing:
+		slot_path = "user://verify-%d.json" % OS.get_process_id()
 	var config := ConfigFile.new()
 	if config.load("user://settings.cfg") == OK:
 		reduce_motion = bool(config.get_value("display", "reduce_motion", false))
@@ -119,6 +124,8 @@ func start_game() -> void:
 	has_beer = false
 	door_open = false
 	took_medicine = false
+	declined_medicine = false
+	inspected_desk = false
 	go_to(DAY_ONE)
 
 func go_to(id: String, seconds: float = 0.0) -> void:
@@ -134,11 +141,64 @@ func go_to(id: String, seconds: float = 0.0) -> void:
 			has_beer = true
 		"478:15":
 			took_medicine = true
+		"486:69":
+			declined_medicine = true
+		"428:44":
+			inspected_desk = true
 		USE_KEY:
 			has_key = false
 			door_open = true
 	current_id = id
 	_show_screen(id, seconds)
+	if id != MENU:
+		save_progress()
+
+func save_progress() -> bool:
+	if current_id.is_empty() or current_id == MENU:
+		return false
+	var positions: Dictionary = arthur.positions.duplicate()
+	if arthur.backdrop != null:
+		positions[arthur.room] = arthur.world_x
+	var state := {"version": 1, "screen": current_id, "day": day, "positions": positions,
+		"key": has_key, "beer": has_beer, "door": door_open, "medicine": took_medicine,
+		"declined": declined_medicine, "desk": inspected_desk}
+	var temp := slot_path + ".tmp"
+	var file := FileAccess.open(temp, FileAccess.WRITE)
+	if file == null: return false
+	file.store_string(JSON.stringify(state))
+	file.flush()
+	var ok := file.get_error() == OK
+	file.close()
+	return ok and DirAccess.rename_absolute(temp, slot_path) == OK
+
+func read_progress() -> Dictionary:
+	if not FileAccess.file_exists(slot_path): return {}
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(slot_path))
+	if not raw is Dictionary: return {}
+	var data: Dictionary = raw
+	if data.get("version") != 1 or not flow.has(data.get("screen")) or data.screen == MENU:
+		return {}
+	if data.get("day") not in [1.0, 2.0] or not data.get("positions") is Dictionary:
+		return {}
+	for key in ["key", "beer", "door", "medicine", "declined", "desk"]:
+		if not data.get(key) is bool: return {}
+	for x in data.positions.values():
+		if typeof(x) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(x)): return {}
+	return data
+
+func continue_game() -> void:
+	var data := read_progress()
+	if data.is_empty(): return
+	arthur.reset_walk()
+	arthur.positions = data.positions
+	day = int(data.day)
+	has_key = data.key
+	has_beer = data.beer
+	door_open = data.door
+	took_medicine = data.medicine
+	declined_medicine = data.declined
+	inspected_desk = data.desk
+	go_to(data.screen)
 
 func _show_screen(id: String, seconds: float) -> void:
 	clear_highlight()
@@ -155,6 +215,8 @@ func _show_screen(id: String, seconds: float) -> void:
 	arthur.enter_screen(current_screen, self)
 	shown_id = id
 	current_hits = flow[id].hits.duplicate(true)
+	if id == MENU and not read_progress().is_empty():
+		current_screen.add_continue(current_hits)
 	if id == "421:10":
 		# Both character HUD frames use the same camera and furniture positions.
 		for extra in flow["472:49"].hits:
@@ -352,7 +414,10 @@ func dispatch(a: Dictionary, h: Dictionary) -> void:
 			match id:
 				"@settings": open_panel("settings")
 				"@quit": get_tree().quit()
-				DAY_ONE: start_game()
+				"@continue": continue_game()
+				DAY_ONE:
+					if read_progress().is_empty(): start_game()
+					else: open_panel("new_game")
 				_:
 					if id == "472:12" and took_medicine:
 						id = "478:5"
@@ -378,6 +443,15 @@ func open_phone(id: String, animate: bool, duration: float = 0.0) -> void:
 	$Phone.add_child(phone_screen)
 	phone_screen.position = phone_origin
 	phone_hits = flow[id].hits
+	if id == "560:678":
+		if inspected_desk: phone_screen.get_node("look_around_the_room_6").text = "Desk inspected"
+		if took_medicine: phone_screen.get_node("take_antidepressants_7").text = "Medicine taken"
+		elif declined_medicine: phone_screen.get_node("take_antidepressants_7").text = "Medicine postponed"
+	elif id == "586:300":
+		var entry := "Find the living room key"
+		if door_open: entry = "Living room unlocked"
+		elif has_key: entry = "Unlock the living room"
+		phone_screen.get_node("find_a_key_living_room_6").text = entry
 	if id in PHONE_INVENTORIES:
 		_populate_inventory()
 	if animate and not (testing or reduce_motion):

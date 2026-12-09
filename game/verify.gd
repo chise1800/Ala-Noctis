@@ -268,6 +268,16 @@ func run(owner_game: Node) -> void:
 	step("601:320", "MOUSE_ENTER")
 	check_actor(&"living_room")
 	check(is_equal_approx(left_x - game.arthur.global_position.x, 709.0), "Arthur did not move with the living room camera")
+	game.go_to(game.MENU)
+	game.arthur.reset_walk()
+	game.day = 1
+	game.door_open = false
+	game.has_key = true
+	check(activate("@continue") or game.shown_id == "601:320", "Continue did not restore the room")
+	check(game.door_open and game.day == 2 and not game.has_key and game.has_beer, "Continue lost progress")
+	game.open_phone("586:300", false)
+	check(game.phone_screen.get_node("find_a_key_living_room_6").text == "Living room unlocked", "Journal lost the completed objective")
+	game.close_phone()
 	game.start_game()
 	check(not game.has_key and not game.has_beer and not game.door_open and game.day == 1, "A new game retained inventory")
 	game.go_to(game.DAY_TWO)
@@ -285,6 +295,7 @@ func run(owner_game: Node) -> void:
 	step("472:49")
 	game.go_to(game.MENU)
 	await game.get_tree().process_frame
+	DirAccess.remove_absolute(game.slot_path)
 	if failed.is_empty(): print("ALA_NOCTIS_VERIFY_OK screens=", game.flow.size())
 	else: print("ALA_NOCTIS_VERIFY_FAILED count=", failed.size())
 	game.get_tree().quit(0 if failed.is_empty() else 1)

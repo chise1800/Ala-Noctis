@@ -20,6 +20,7 @@ func setup(owner_game: Node, mode: String) -> void:
 	add_child(panel)
 	var title := Label.new()
 	title.text = "Settings" if mode == "settings" else "Paused"
+	if mode == "new_game": title.text = "Replace saved game?"
 	title.add_theme_font_override("font", TITLE_FONT)
 	title.add_theme_font_size_override("font_size", 108)
 	title.add_theme_color_override("font_color", PAPER)
@@ -51,7 +52,18 @@ func setup(owner_game: Node, mode: String) -> void:
 			if game.current_id == game.MENU: game.close_panel()
 			else: game.open_panel("pause")
 		)
+	elif mode == "new_game":
+		make_button("Back").pressed.connect(game.close_panel)
+		make_button("Start new game").pressed.connect(func() -> void:
+			game.close_panel()
+			game.start_game()
+		)
 	else:
+		if game.current_id != game.MENU:
+			var save := make_button("Save game")
+			save.pressed.connect(func() -> void:
+				save.text = "Saved" if game.save_progress() else "Save failed — retry"
+			)
 		make_button("Resume").pressed.connect(game.close_panel)
 		make_button("Settings").pressed.connect(func() -> void: game.open_panel("settings"))
 		make_button("Main menu").pressed.connect(func() -> void:
