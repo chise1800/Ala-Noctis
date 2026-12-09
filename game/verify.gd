@@ -88,7 +88,7 @@ func check_walk() -> void:
 	var actor = game.arthur
 	var start: float = actor.world_x
 	game.click_at(Vector2(1350, 815))
-	actor.advance(0.1, false, false)
+	actor.advance(0.1, false)
 	check(actor.world_x > start and actor.animation == &"walk_right", "Floor click did not start right walk")
 	var previous: float = actor.world_x
 	game.open_panel("pause")
@@ -96,9 +96,9 @@ func check_walk() -> void:
 	check(is_equal_approx(actor.world_x, previous) and actor.speed_scale == 0.0, "Arthur moved during pause")
 	game.close_panel()
 	game.click_at(Vector2(370, 815))
-	actor.advance(0.1, false, false)
+	actor.advance(0.1, false)
 	check(actor.world_x < previous and actor.animation == &"walk_left", "Floor click did not start left walk")
-	actor.advance(5.0, false, false)
+	actor.advance(5.0, false)
 	check(is_equal_approx(actor.world_x, actor.target_x) and actor.animation == &"idle", "Arthur did not stop at the click")
 
 func check_walk_frames() -> void:
@@ -118,6 +118,20 @@ func check_walk_frames() -> void:
 	actor.target_x = initial_x
 	actor.world_x = initial_x
 	game.reduce_motion = previous_setting
+
+func check_idle() -> void:
+	var actor = game.arthur
+	var saved: bool = game.reduce_motion
+	game.reduce_motion = true
+	actor.target_x = actor.world_x
+	actor.play(&"idle")
+	actor.set_frame_and_progress(0, 0.0)
+	var phases := {}
+	for sample in range(70):
+		await game.get_tree().create_timer(0.125).timeout
+		phases[int(actor.frame / 13)] = true
+	check(actor.animation == &"idle" and phases.size() == 5, "Idle or blink failed to advance")
+	game.reduce_motion = saved
 
 func check_bedroom() -> void:
 	check_actor(&"bedroom")
@@ -165,6 +179,7 @@ func run(owner_game: Node) -> void:
 	check_bedroom()
 	check_walk()
 	await check_walk_frames()
+	await check_idle()
 	step("428:44")
 	step(game.BEDROOM)
 	game.click_at(Vector2(203, 560))

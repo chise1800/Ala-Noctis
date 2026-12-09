@@ -85,7 +85,7 @@ func _clear_layer(parent: Node) -> void:
 		child.queue_free()
 
 func _process(delta: float) -> void:
-	arthur.advance(delta, modal != null or phone_screen != null, reduce_motion)
+	arthur.advance(delta, modal != null or phone_screen != null)
 	if not pending_action.is_empty() and not modal and not phone_screen:
 		var feet := Rect2(arthur.world_x - 18, arthur.FEET_Y - 100, 36, 100)
 		if feet.intersects(contact_zone, true):
@@ -162,7 +162,8 @@ func _show_screen(id: String, seconds: float) -> void:
 				current_hits.append(extra)
 	if reduce_motion:
 		for sprite in current_screen.find_children("*", "AnimatedSprite2D", true, false):
-			(sprite as AnimatedSprite2D).stop()
+			if sprite != arthur:
+				(sprite as AnimatedSprite2D).stop()
 	if id == REFRIGERATOR_TWO and not (has_key or door_open):
 		current_hits.append(_action_area(Rect2(910, 590, 500, 360), FOUND_KEY, "Living room key"))
 	if old != null and is_instance_valid(old):

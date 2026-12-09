@@ -67,7 +67,7 @@ func walk_to(point: Vector2) -> void:
 	if local.y >= 790.0 and local.y <= backdrop.texture.get_height():
 		target_x = clampf(local.x, MARGIN, backdrop.texture.get_width() - MARGIN)
 
-func advance(delta: float, blocked: bool, reduced: bool) -> void:
+func advance(delta: float, blocked: bool) -> void:
 	if backdrop == null:
 		return
 	speed_scale = 0.0 if blocked else 1.0
@@ -79,8 +79,5 @@ func advance(delta: float, blocked: bool, reduced: bool) -> void:
 			clip = &"walk_left" if direction < 0.0 else &"walk_right"
 		if animation != clip or not is_playing():
 			play(clip)
-		if reduced and clip == &"idle":
-			speed_scale = 0.0
-			frame = 0
 		positions[room] = world_x
 	place_on_floor()
