@@ -2276,6 +2276,23 @@
       "time": 0.3
      }
     ]
+   },
+   {
+    "r": [
+     830,
+     942,
+     260,
+     105
+    ],
+    "label": "Group 3",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "572:269",
+      "time": 0.25
+     }
+    ]
    }
   ]
  },
@@ -2572,6 +2589,23 @@
       "time": 0.3
      }
     ]
+   },
+   {
+    "r": [
+     830,
+     942,
+     260,
+     105
+    ],
+    "label": "Group 3",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "572:269",
+      "time": 0.25
+     }
+    ]
    }
   ]
  },
@@ -2757,6 +2791,23 @@
       "type": "NAVIGATE",
       "to": "574:234",
       "time": 0.3
+     }
+    ]
+   },
+   {
+    "r": [
+     830,
+     942,
+     260,
+     105
+    ],
+    "label": "Group 3",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "572:269",
+      "time": 0.25
      }
     ]
    }
@@ -4145,6 +4196,25 @@
       "time": 1.022
      }
     ]
+   },
+   {
+    "r": [
+     175,
+     260,
+     190,
+     670
+    ],
+    "label": "Bedroom door",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "586:368",
+      "time": 0.25
+     }
+    ],
+    "space": "room_world",
+    "approach": true
    }
   ]
  },
@@ -4192,6 +4262,25 @@
       "time": 1.022
      }
     ]
+   },
+   {
+    "r": [
+     175,
+     260,
+     190,
+     670
+    ],
+    "label": "Bedroom door",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "586:368",
+      "time": 0.25
+     }
+    ],
+    "space": "room_world",
+    "approach": true
    }
   ]
  },
@@ -4251,6 +4340,22 @@
     "hover": [
      "arrow_2_6",
      "arrow_2_7"
+    ]
+   },
+   {
+    "r": [
+     475,
+     310,
+     330,
+     90
+    ],
+    "label": "Band notes",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "LAPTOP_NOTE",
+      "to": "note"
+     }
     ]
    }
   ]

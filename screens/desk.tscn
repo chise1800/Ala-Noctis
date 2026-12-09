@@ -8,16 +8,66 @@
 [ext_resource type="Script" path="res://game/lettering.gd" id="r7"]
 [ext_resource type="FontFile" path="res://fonts/dialogue_light.ttf" id="r8"]
 [ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r9"]
-[ext_resource type="PackedScene" path="res://screens/bedroom_panorama.tscn" id="room"]
+[ext_resource type="Texture2D" path="res://art/laptop_desk.jpg" id="laptop"]
+[ext_resource type="Texture2D" path="res://art/laptop_screen.png" id="display"]
 
 [node name="desk" type="Node2D"]
 metadata/figma_node = "428:44"
 
-[node name="Panorama" parent="." instance=ExtResource("room")]
-
-[node name="tumba_png_1_1" type="Sprite2D" parent="Panorama"]
-texture = ExtResource("r2")
+[node name="Laptop" type="Sprite2D" parent="."]
+texture = ExtResource("laptop")
 centered = false
+
+[node name="Display" type="Sprite2D" parent="."]
+texture = ExtResource("display")
+centered = false
+
+[node name="DesktopBar" type="ColorRect" parent="."]
+offset_left = 442
+offset_top = 213
+offset_right = 1433
+offset_bottom = 258
+mouse_filter = 2
+color = Color(0.12, 0.14, 0.19, 0.95)
+
+[node name="DesktopTitle" type="Label" parent="."]
+offset_left = 460
+offset_top = 217
+theme_override_fonts/font = ExtResource("r8")
+theme_override_font_sizes/font_size = 26
+text = "Artur  /  Desktop"
+mouse_filter = 2
+
+[node name="MusicFolder" type="Label" parent="."]
+offset_left = 487
+offset_top = 327
+theme_override_fonts/font = ExtResource("r8")
+theme_override_font_sizes/font_size = 34
+text = "Band notes.txt"
+mouse_filter = 2
+
+[node name="BandNote" type="ColorRect" parent="."]
+visible = false
+offset_left = 482
+offset_top = 310
+offset_right = 1330
+offset_bottom = 642
+color = Color(0.84, 0.85, 0.82, 1)
+mouse_filter = 2
+
+[node name="NoteText" type="Label" parent="BandNote"]
+offset_left = 32
+offset_top = 25
+offset_right = 810
+offset_bottom = 300
+theme_override_colors/font_color = Color(0.12, 0.13, 0.16, 1)
+theme_override_fonts/font = ExtResource("r8")
+theme_override_font_sizes/font_size = 32
+text = "Band notes.txt                                         [x]
+
+I still listen to the old tracks from my band.
+There were good times..."
+mouse_filter = 2
 
 [node name="mobile_close_3_2" type="Sprite2D" parent="."]
 texture = ExtResource("r3")

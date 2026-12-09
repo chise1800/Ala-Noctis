@@ -17,6 +17,7 @@ const TitleMenu := preload("res://game/title_menu.gd")
 const ARROW := preload("res://art/navigation_arrow.png")
 const OPEN_PHONE := preload("res://art/phone_open_hud.png")
 const CLOSED_PHONE := preload("res://art/mobile_close_680e921.webp")
+var curtain_gather := 0.0
 var phone_icon: Sprite2D
 var sound := preload("res://game/soundscape.gd").new()
 var arthur := preload("res://game/arthur.gd").new()
@@ -121,7 +122,9 @@ func _process(delta: float) -> void:
 		var feet := Rect2(arthur.world_x - 18, arthur.FEET_Y - 100, 36, 100)
 		if feet.intersects(contact_zone, true):
 			var action := pending_action
-			if arthur.room == &"bedroom" and action.to in ["572:269", "586:345"]:
+			if arthur.room == &"living_room" and action.to == "586:368":
+				arthur.positions[&"bedroom"] = 2260.0
+			elif arthur.room == &"bedroom" and action.to in ["572:269", "586:345"]:
 				arthur.positions[&"kitchen"] = 1850.0
 			elif arthur.room == &"kitchen" and action.to in [BEDROOM, "586:368"]:
 				arthur.positions[&"bedroom"] = 320.0
@@ -288,6 +291,12 @@ func _show_screen(id: String, seconds: float) -> void:
 	arthur.enter_screen(current_screen, self)
 	shown_id = id
 	current_hits = flow[id].hits.duplicate(true)
+	if id == "596:178" and day == 1:
+		current_screen.get_node("you_tried_to_open_the_door_handle_but__8").text = "Not now."
+		for hit in current_hits:
+			var next := find_action(hit, "ON_CLICK", "NAVIGATE")
+			if next.get("to") == "596:193": next.to = BEDROOM
+	prepare_curtains(id)
 	if arthur.room == &"kitchen":
 		var source := "586:345" if day == 2 else "572:269"
 		if not current_hits.any(func(h: Dictionary) -> bool: return h.get("approach", false)):
@@ -313,12 +322,33 @@ func _show_screen(id: String, seconds: float) -> void:
 	if id == REFRIGERATOR_TWO and not (has_key or door_open):
 		current_hits.append(_action_area(Rect2(910, 590, 500, 360), FOUND_KEY, "Living room key"))
 	if old != null and is_instance_valid(old):
-		if testing or reduce_motion or seconds <= 0:
+		if testing or reduce_motion or seconds <= 0 or id in ["572:247", "572:386", "572:410"]:
 			$Stage.remove_child(old)
 			old.queue_free()
 		else:
 			_animate_change(old, current_screen, seconds)
 	_schedule_timer(id)
+
+func prepare_curtains(id: String) -> void:
+	var panels := current_screen.find_children("kuhnya_sceny_sh_torva_*", "Sprite2D", false, false)
+	if panels.is_empty():
+		curtain_gather = 0.0
+		return
+	var target := 0.0
+	if id == "572:247": target = 0.58
+	elif id in ["572:386", "572:410", "574:103", "574:113", "572:425", "586:357"]: target = 1.0
+	var cloth := ShaderMaterial.new()
+	cloth.shader = preload("res://art/curtain.gdshader")
+	for panel in panels:
+		panel.region_enabled = false
+		panel.material = cloth
+	var initial := curtain_gather
+	curtain_gather = target
+	cloth.set_shader_parameter("gathered", target)
+	if id in ["572:247", "572:386"] and not reduce_motion:
+		cloth.set_shader_parameter("gathered", initial)
+		var tween := current_screen.create_tween()
+		tween.tween_property(cloth, "shader_parameter/gathered", target, 0.76).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func add_navigation_arrows() -> void:
 	for node in current_screen.get_children():
@@ -393,6 +423,10 @@ func _action_area(rect: Rect2, to: String, label: String) -> Dictionary:
 func hit_rect(hit: Dictionary, screen: Node2D = null) -> Rect2:
 	var area: Array = hit.r
 	var rect := Rect2(float(area[0]), float(area[1]), float(area[2]), float(area[3]))
+	if hit.get("space") == "room_world":
+		if screen == null and arthur.backdrop:
+			return arthur.backdrop.transform * rect
+		return rect
 	if hit.get("space", "") == "panorama":
 		var view := screen if screen != null else current_screen
 		var panorama := view.get_node("Panorama") as Sprite2D
@@ -505,6 +539,11 @@ func click_at(pos: Vector2) -> void:
 func dispatch(a: Dictionary, h: Dictionary) -> void:
 	var id := str(a.to)
 	match str(a.type):
+		"LAPTOP_NOTE":
+			var note := current_screen.get_node("BandNote") as ColorRect
+			note.visible = not note.visible
+			current_screen.get_node("MusicFolder").visible = not note.visible
+			h.r = [482, 310, 848, 332] if note.visible else [475, 310, 330, 90]
 		"OVERLAY":
 			if id == PHONE_ONE and day == 2:
 				id = PHONE_TWO
@@ -522,7 +561,11 @@ func dispatch(a: Dictionary, h: Dictionary) -> void:
 					if read_progress().is_empty(): start_game()
 					else: open_panel("new_game")
 				_:
-					if id == "472:12" and took_medicine:
+					if id == "572:269" and day == 2:
+						id = "586:345"
+					elif id == "569:237" and (has_key or door_open):
+						id = "569:229" if has_beer else "569:231"
+					elif id == "472:12" and took_medicine:
 						id = "478:5"
 					elif id == "596:209" and door_open:
 						id = "601:292"
@@ -541,6 +584,7 @@ func dispatch(a: Dictionary, h: Dictionary) -> void:
 func open_phone(id: String, animate: bool, duration: float = 0.0) -> void:
 	clear_highlight()
 	_clear_layer($Phone)
+	$Stage.modulate = Color(0.8, 0.8, 0.8)
 	phone_id = id
 	phone_screen = make_scene(id)
 	$Phone.add_child(phone_screen)
@@ -563,9 +607,15 @@ func open_phone(id: String, animate: bool, duration: float = 0.0) -> void:
 		elif declined_medicine: phone_screen.get_node("take_antidepressants_7").text = "Medicine postponed"
 	elif id == "586:300":
 		var entry := "Find the living room key"
-		if door_open: entry = "Living room unlocked"
-		elif has_key: entry = "Unlock the living room"
-		phone_screen.get_node("find_a_key_living_room_6").text = entry
+		if door_open: entry = "Completed: Living room unlocked"
+		elif has_key: entry = "Key found. Unlock the living room."
+		var objective = phone_screen.get_node("find_a_key_living_room_6")
+		objective.text = entry
+		if took_medicine or declined_medicine:
+			var note = objective.duplicate()
+			note.position.y += 105
+			note.text = "Day 1: Medicine taken" if took_medicine else "Day 1: Medicine postponed"
+			phone_screen.add_child(note)
 	if id in PHONE_INVENTORIES:
 		_populate_inventory()
 	if animate and not (testing or reduce_motion):
@@ -588,6 +638,7 @@ func _populate_inventory() -> void:
 	item_scene.free()
 
 func close_phone() -> void:
+	$Stage.modulate = Color.WHITE
 	if phone_screen:
 		clear_highlight()
 		_clear_layer($Phone)
@@ -658,5 +709,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			step_back()
 		elif event.is_action_pressed("use_nearby") and not phone_screen:
 			use_nearby()
-		elif event.keycode in [KEY_ENTER, KEY_SPACE] and flow[shown_id].has("timer"):
+		elif event.keycode == KEY_SPACE and not phone_screen and advance_dialogue():
+			get_viewport().set_input_as_handled()
+		elif not phone_screen and event.keycode in [KEY_ENTER, KEY_SPACE] and flow[shown_id].has("timer"):
 			dispatch(flow[shown_id].timer, {})
+
+
+func advance_dialogue() -> bool:
+	for hit in current_hits:
+		if hit.label == "arrow 2":
+			var action := find_action(hit, "ON_CLICK", "NAVIGATE")
+			if not action.is_empty():
+				dispatch(action, hit)
+				return true
+	return false
