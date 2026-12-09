@@ -55,7 +55,8 @@ func _ready() -> void:
 		if config.has_section_key("display", "fullscreen"):
 			set_fullscreen(bool(config.get_value("display", "fullscreen")))
 	if DisplayServer.get_name() != "headless":
-		Input.set_custom_mouse_cursor(preload("res://art/inspect_cursor.png"), Input.CURSOR_POINTING_HAND, Vector2(2, 3))
+		for shape in [Input.CURSOR_ARROW, Input.CURSOR_POINTING_HAND]:
+			Input.set_custom_mouse_cursor(preload("res://art/inspect_cursor.png"), shape, Vector2(2, 3))
 	if "--flow=1" in OS.get_cmdline_user_args() and not testing:
 		go_to("421:10")
 	else:
