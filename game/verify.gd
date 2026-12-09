@@ -70,12 +70,12 @@ func check_menu() -> void:
 			var brush := menu.get_node(NodePath(str(other.hover[0]).trim_suffix("Red"))) as Sprite2D
 			check(red.visible == (hit == other) and red.transform == brush.transform and red.region_rect == brush.region_rect,
 				"Incorrect highlight on " + str(other.label))
-		check(menu.get_node("Eyes").position.is_equal_approx(Vector2(hit.gaze[0], hit.gaze[1])), "Lost the menu gaze on " + str(hit.label))
+		check(menu.get_node("Eyes").position.is_equal_approx(menu.gaze_at(game.hit_rect(hit).get_center())), "Lost the menu gaze on " + str(hit.label))
 		check_tab()
 	game.move_pointer(Vector2(1200, 300))
 	if not game.reduce_motion:
 		await menu.gaze_tween.finished
-	check(menu.get_node("Eyes").position.is_zero_approx() and game.highlighted.is_empty(), "Menu hover did not reset")
+	check(menu.get_node("Eyes").position.is_equal_approx(menu.gaze_at(Vector2(1200, 300))) and game.highlighted.is_empty(), "Menu hover did not reset")
 
 func check_actor(expected_room: StringName) -> void:
 	var actor: AnimatedSprite2D = game.arthur
@@ -87,7 +87,7 @@ func check_actor(expected_room: StringName) -> void:
 func check_walk() -> void:
 	var actor = game.arthur
 	var start: float = actor.world_x
-	game.click_at(Vector2(1350, 815))
+	game.click_at(game.arthur.backdrop.to_global(Vector2(1840, 930)))
 	actor.advance(0.1, false)
 	check(actor.world_x > start and actor.animation == &"walk_right", "Floor click did not start right walk")
 	var previous: float = actor.world_x
@@ -95,7 +95,7 @@ func check_walk() -> void:
 	game._process(0.2)
 	check(is_equal_approx(actor.world_x, previous) and actor.speed_scale == 0.0, "Arthur moved during pause")
 	game.close_panel()
-	game.click_at(Vector2(370, 815))
+	game.click_at(game.arthur.backdrop.to_global(Vector2(510, 930)))
 	actor.advance(0.1, false)
 	check(actor.world_x < previous and actor.animation == &"walk_left", "Floor click did not start left walk")
 	actor.advance(5.0, false)
@@ -140,7 +140,7 @@ func check_bedroom() -> void:
 	var art_bounds := panorama.transform * panorama.get_rect()
 	var viewport_bounds := Rect2(0, 0, 1920, 1080)
 	check(not panorama.region_enabled and panorama.texture.get_size() == Vector2(2626, 1080), "Bedroom panorama is cropped")
-	check(viewport_bounds.grow(0.01).encloses(art_bounds) and is_equal_approx(art_bounds.size.x, viewport_bounds.size.x)
+	check(art_bounds.grow(0.01).encloses(viewport_bounds) and is_equal_approx(art_bounds.size.y, viewport_bounds.size.y)
 		and is_equal_approx(panorama.scale.x, panorama.scale.y), "Bedroom artwork does not fit at its original aspect ratio")
 	for x in [2, 1918, 2]:
 		game.move_pointer(Vector2(x, 540))
@@ -182,24 +182,25 @@ func run(owner_game: Node) -> void:
 	await check_idle()
 	step("428:44")
 	step(game.BEDROOM)
-	game.click_at(Vector2(203, 560))
+	game.click_at(game.arthur.backdrop.to_global(Vector2(278, 550)))
 	check(game.shown_id == game.BEDROOM and not game.pending_action.is_empty(), "Door opened before contact")
-	game.click_at(Vector2(1350, 815))
+	game.click_at(game.arthur.backdrop.to_global(Vector2(1840, 930)))
 	check(game.pending_action.is_empty(), "Floor click did not cancel door approach")
-	game.click_at(Vector2(1700, 590))
+	game.click_at(game.arthur.backdrop.to_global(Vector2(2300, 570)))
 	finish_approach()
 	check(game.shown_id == "596:178", "Right door did not respond on day one")
 	step("596:193")
 	step(game.BEDROOM)
-	game.move_pointer(Vector2(845, 809))
+	game.move_pointer(game.arthur.backdrop.to_global(Vector2(1120, 905)))
 	check(game.shown_id == "565:725", "Nightstand hover missed its artwork")
-	game.move_pointer(Vector2(1700, 590))
+	game.move_pointer(game.arthur.backdrop.to_global(Vector2(2300, 570)))
 	check(game.shown_id == game.BEDROOM, "Leaving the nightstand moved the camera")
-	game.click_at(Vector2(203, 560))
+	game.click_at(game.arthur.backdrop.to_global(Vector2(278, 550)))
 	finish_approach()
 	check(game.shown_id == "572:269", "Left door did not respond on day one")
 	game.go_to(game.BEDROOM)
 	step(game.PHONE_ONE)
+	check(game.phone_icon != null and game.phone_icon.texture == game.OPEN_PHONE, "Open phone HUD missing")
 	check_tab()
 	step("560:642")
 	step(game.PHONE_ONE)
@@ -250,11 +251,11 @@ func run(owner_game: Node) -> void:
 	check_bedroom()
 	step(game.PHONE_TWO)
 	game.close_phone()
-	game.click_at(Vector2(203, 560))
+	game.click_at(game.arthur.backdrop.to_global(Vector2(278, 550)))
 	finish_approach()
 	check(game.shown_id == "586:345", "Left door did not respond on day two")
 	step("586:368")
-	game.click_at(Vector2(1700, 590))
+	game.click_at(game.arthur.backdrop.to_global(Vector2(2300, 570)))
 	finish_approach()
 	check(game.shown_id == "596:209", "Could not use the key from the single bedroom view")
 	step(game.USE_KEY)
@@ -295,6 +296,9 @@ func run(owner_game: Node) -> void:
 	step("472:49")
 	game.go_to(game.MENU)
 	await game.get_tree().process_frame
+	game.sound.stop()
+	game.sound.stream = null
+	await game.get_tree().create_timer(0.5).timeout
 	DirAccess.remove_absolute(game.slot_path)
 	if failed.is_empty(): print("ALA_NOCTIS_VERIFY_OK screens=", game.flow.size())
 	else: print("ALA_NOCTIS_VERIFY_FAILED count=", failed.size())

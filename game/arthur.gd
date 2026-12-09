@@ -10,6 +10,8 @@ var room: StringName
 var positions: Dictionary = {}
 var world_x := 0.0
 var target_x := 0.0
+var bedroom_offset := 0.0
+var facing := 0.0
 
 func _ready() -> void:
 	sprite_frames = FRAMES
@@ -44,18 +46,28 @@ func enter_screen(screen: Node2D, parking: Node2D) -> void:
 		hide()
 		stop()
 		return
-	if room != next_room:
+	var entered := room != next_room
+	if entered:
 		room = next_room
 		world_x = float(positions.get(room, start_x))
 		target_x = world_x
 		play(&"idle")
 	reparent(backdrop, false)
 	backdrop.move_child(self, 0)
+	if room == &"bedroom":
+		if entered:
+			facing = 0.0
+			bedroom_offset = camera_target()
+		backdrop.position.x = -bedroom_offset
 	show()
 	place_on_floor()
 
 func camera_origin() -> Vector2:
 	return backdrop.region_rect.position if backdrop.region_enabled else Vector2.ZERO
+
+func camera_target() -> float:
+	var width := get_viewport_rect().size.x
+	return clampf(world_x + facing * 175.0 - width * 0.5, 0.0, maxf(0, backdrop.texture.get_width() - width))
 
 func place_on_floor() -> void:
 	position = Vector2(world_x, FEET_Y) - camera_origin()
@@ -73,6 +85,7 @@ func advance(delta: float, blocked: bool) -> void:
 	speed_scale = 0.0 if blocked else 1.0
 	if not blocked:
 		var direction := signf(target_x - world_x)
+		if direction != 0.0: facing = direction
 		world_x = move_toward(world_x, target_x, delta * WALK_SPEED)
 		var clip: StringName = &"idle"
 		if not is_equal_approx(world_x, target_x):
@@ -80,4 +93,7 @@ func advance(delta: float, blocked: bool) -> void:
 		if animation != clip or not is_playing():
 			play(clip)
 		positions[room] = world_x
+		if room == &"bedroom":
+			bedroom_offset = lerpf(bedroom_offset, camera_target(), 1.0 - exp(-5.0 * delta))
+			backdrop.position.x = -bedroom_offset
 	place_on_floor()

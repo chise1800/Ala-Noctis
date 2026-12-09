@@ -2,6 +2,10 @@ extends Node2D
 
 var gaze_tween: Tween
 
+func gaze_at(point: Vector2) -> Vector2:
+	var delta := point - Vector2(1485, 590)
+	return (delta / Vector2(730, 450)).limit_length(1.0) * Vector2(45, 18)
+
 func set_gaze(offset: Vector2, reduced_motion: bool) -> void:
 	if gaze_tween:
 		gaze_tween.kill()

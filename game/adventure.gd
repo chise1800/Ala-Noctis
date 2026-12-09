@@ -14,6 +14,11 @@ const USE_KEY := "596:226"
 const UI := preload("res://game/panels.gd")
 const TitleMenu := preload("res://game/title_menu.gd")
 
+const ARROW := preload("res://art/navigation_arrow.png")
+const OPEN_PHONE := preload("res://art/phone_open_hud.png")
+const CLOSED_PHONE := preload("res://art/mobile_close_680e921.webp")
+var phone_icon: Sprite2D
+var sound := preload("res://game/soundscape.gd").new()
 var arthur := preload("res://game/arthur.gd").new()
 
 var pending_action: Dictionary = {}
@@ -48,6 +53,7 @@ var scene_cache: Dictionary = {}
 	ProjectSettings.get_setting("display/window/size/window_height_override"))
 
 func _ready() -> void:
+	add_child(sound)
 	arthur.name = "Arthur"
 	add_child(arthur)
 	flow = JSON.parse_string(FileAccess.get_file_as_string("res://data/flow.json"))
@@ -215,6 +221,8 @@ func _show_screen(id: String, seconds: float) -> void:
 	arthur.enter_screen(current_screen, self)
 	shown_id = id
 	current_hits = flow[id].hits.duplicate(true)
+	add_navigation_arrows()
+	sound.select(shown_id, phone_id, modal != null)
 	if id == MENU and not read_progress().is_empty():
 		current_screen.add_continue(current_hits)
 	if id == "421:10":
@@ -235,6 +243,20 @@ func _show_screen(id: String, seconds: float) -> void:
 		else:
 			_animate_change(old, current_screen, seconds)
 	_schedule_timer(id)
+
+func add_navigation_arrows() -> void:
+	for node in current_screen.get_children():
+		if node is Sprite2D and str(node.name).begins_with("arrow_"):
+			node.texture = ARROW
+			node.material = preload("res://art/arrow_contrast.tres")
+	for hit in current_hits:
+		if hit.label == "Group 3" and not find_action(hit, "ON_CLICK", "NAVIGATE").is_empty():
+			var arrow := Sprite2D.new()
+			arrow.texture = ARROW
+			arrow.material = preload("res://art/arrow_contrast.tres")
+			arrow.scale = Vector2(0.20, 0.20)
+			arrow.position = hit_rect(hit).get_center()
+			current_screen.add_child(arrow)
 
 func _animate_change(old: Node2D, fresh: Node2D, seconds: float) -> void:
 	var tween := fresh.create_tween().set_parallel(true)
@@ -327,9 +349,6 @@ func highlight(hit: Dictionary) -> void:
 	var active := phone_screen if phone_screen else current_screen
 	if active == null:
 		return
-	if active is TitleMenu:
-		var gaze: Array = hit.get("gaze", [0, 0])
-		active.set_gaze(Vector2(gaze[0], gaze[1]), reduce_motion)
 	for name_in_scene in hit.get("normal", []):
 		var node := active.get_node_or_null(NodePath(name_in_scene))
 		if node: node.visible = false
@@ -341,6 +360,8 @@ func highlight(hit: Dictionary) -> void:
 func move_pointer(pos: Vector2) -> void:
 	if modal or not pending_action.is_empty():
 		return
+	if current_screen is TitleMenu:
+		current_screen.set_gaze(current_screen.gaze_at(pos), reduce_motion)
 	if not phone_screen:
 		while not preview_stack.is_empty() and not (preview_stack.back().rect as Rect2).has_point(pos):
 			var prior: Dictionary = preview_stack.pop_back()
@@ -375,6 +396,9 @@ func click_at(pos: Vector2) -> void:
 	if not pending_action.is_empty():
 		arthur.target_x = arthur.world_x
 		pending_action = {}
+	if phone_icon and phone_icon.get_rect().has_point(phone_icon.to_local(pos)):
+		close_phone()
+		return
 	var point := pos - phone_screen.position if phone_screen else pos
 	var fields := targets()
 	for index in range(fields.size() - 1, -1, -1):
@@ -443,6 +467,17 @@ func open_phone(id: String, animate: bool, duration: float = 0.0) -> void:
 	$Phone.add_child(phone_screen)
 	phone_screen.position = phone_origin
 	phone_hits = flow[id].hits
+	phone_icon = null
+	for child in current_screen.get_children():
+		if child is Sprite2D and child.texture == CLOSED_PHONE:
+			phone_icon = Sprite2D.new()
+			phone_icon.texture = OPEN_PHONE
+			phone_icon.centered = child.centered
+			$Phone.add_child(phone_icon)
+			phone_icon.global_transform = child.global_transform
+			child.hide()
+			break
+	sound.select(shown_id, phone_id, modal != null)
 	if id == "560:678":
 		if inspected_desk: phone_screen.get_node("look_around_the_room_6").text = "Desk inspected"
 		if took_medicine: phone_screen.get_node("take_antidepressants_7").text = "Medicine taken"
@@ -477,9 +512,14 @@ func close_phone() -> void:
 	if phone_screen:
 		clear_highlight()
 		_clear_layer($Phone)
+	phone_icon = null
+	if is_instance_valid(current_screen):
+		for child in current_screen.get_children():
+			if child is Sprite2D and child.texture == CLOSED_PHONE: child.show()
 	phone_screen = null
 	phone_id = ""
 	phone_hits = []
+	sound.select(shown_id, phone_id, modal != null)
 
 func open_panel(kind: String) -> void:
 	timer_serial += 1
@@ -488,6 +528,7 @@ func open_panel(kind: String) -> void:
 	modal = UI.new()
 	$Interface.add_child(modal)
 	modal.setup(self, kind)
+	sound.stream_paused = true
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func close_panel() -> void:
@@ -495,6 +536,7 @@ func close_panel() -> void:
 		$Interface.remove_child(modal)
 		modal.queue_free()
 		modal = null
+	sound.stream_paused = false
 	_schedule_timer(shown_id)
 
 func set_fullscreen(enabled: bool) -> void:
