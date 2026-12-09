@@ -322,6 +322,12 @@ func _show_screen(id: String, seconds: float) -> void:
 		window.space = "room_world"
 		window.approach = true
 		current_hits.append(window)
+	# The fixed phone button is drawn above moving room hotspots.
+	for hit in current_hits:
+		if not find_action(hit, "ON_CLICK", "OVERLAY").is_empty():
+			current_hits.erase(hit)
+			current_hits.append(hit)
+			break
 	update_door_hint()
 	add_navigation_arrows()
 	sound.select(shown_id, phone_id, modal != null)
@@ -505,6 +511,8 @@ func move_pointer(pos: Vector2) -> void:
 		if not hit_rect(h).has_point(point):
 			continue
 		hand = hand or not find_action(h, "ON_CLICK").is_empty()
+		if not find_action(h, "ON_CLICK", "OVERLAY").is_empty():
+			break
 		if over.is_empty() and h.has("hover") and not h.hover.is_empty():
 			over = h
 		if not phone_screen:
