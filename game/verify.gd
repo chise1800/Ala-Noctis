@@ -84,6 +84,28 @@ func check_actor(expected_room: StringName) -> void:
 	for clip in [&"walk_left", &"walk_right", &"idle"]:
 		check(actor.sprite_frames.get_frame_count(clip) > 1, "Missing frames for " + str(clip))
 
+func check_keyboard_walk() -> void:
+	var actor = game.arthur
+	var start: float = actor.world_x
+	for pair in [[KEY_A, KEY_LEFT, "walk_left"], [KEY_D, KEY_RIGHT, "walk_right"], [KEY_W, KEY_UP, "use_nearby"], [KEY_S, KEY_DOWN, "step_back"]]:
+		for key in [pair[0], pair[1]]:
+			var event := InputEventKey.new()
+			event.physical_keycode = key
+			event.pressed = true
+			check(event.is_action_pressed(pair[2]), "Keyboard mapping missing: " + str(key))
+	game.click_at(actor.backdrop.to_global(Vector2(278, 550)))
+	Input.action_press("walk_right")
+	game._process(0.1)
+	Input.action_release("walk_right")
+	var stopped: float = actor.world_x
+	check(stopped > start and actor.animation == &"walk_right" and game.pending_action.is_empty(), "Right key takeover failed")
+	game._process(0.1)
+	check(is_equal_approx(actor.world_x, stopped) and actor.animation == &"idle", "Key release did not stop Arthur")
+	Input.action_press("walk_left")
+	game._process(0.1)
+	Input.action_release("walk_left")
+	check(is_equal_approx(actor.world_x, start) and actor.animation == &"walk_left", "Left key walk failed")
+
 func check_walk() -> void:
 	var actor = game.arthur
 	var start: float = actor.world_x
@@ -168,6 +190,7 @@ func run(owner_game: Node) -> void:
 	game.move_pointer(Vector2(320, 705))
 	game.click_at(Vector2(320, 705))
 	check(game.modal != null, "Settings button did not open")
+	check(game.sound.playing and not game.sound.stream_paused and game.sound.cue == "theme", "Settings interrupted menu music")
 	check_tab()
 	game.modal.choices.get_child(0).grab_focus()
 	check_tab()
@@ -177,6 +200,7 @@ func run(owner_game: Node) -> void:
 	step("574:88", "AFTER_TIMEOUT")
 	step(game.BEDROOM, "AFTER_TIMEOUT")
 	check_bedroom()
+	check_keyboard_walk()
 	check_walk()
 	await check_walk_frames()
 	await check_idle()
@@ -209,6 +233,13 @@ func run(owner_game: Node) -> void:
 	step("560:678")
 	game.click_at(Vector2(25, 25))
 	check(game.phone_screen == null, "Phone did not close on an outside click")
+	step("565:725", "ON_HOVER")
+	step("472:12")
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	game.get_viewport().push_input(escape, true)
+	check(game.shown_id == game.BEDROOM and not game.modal, "Escape did not leave the nightstand")
 	step("565:725", "ON_HOVER")
 	step("472:12")
 	step("472:14", "ON_HOVER")

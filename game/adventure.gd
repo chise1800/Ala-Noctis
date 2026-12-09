@@ -96,7 +96,20 @@ func _clear_layer(parent: Node) -> void:
 		child.queue_free()
 
 func _process(delta: float) -> void:
-	arthur.advance(delta, modal != null or phone_screen != null)
+	var blocked := modal != null or phone_screen != null
+	var manual := false
+	var direction := 0.0
+	if arthur.backdrop and not blocked:
+		manual = Input.is_action_pressed("walk_left") or Input.is_action_pressed("walk_right")
+		if manual:
+			direction = Input.get_axis("walk_left", "walk_right")
+			pending_action = {}
+			arthur.target_x = arthur.floor_x(arthur.world_x + direction * arthur.WALK_SPEED)
+	arthur.advance(delta, blocked)
+	if manual:
+		arthur.target_x = arthur.world_x
+		if direction != 0.0:
+			pan_while_walking(direction)
 	if not pending_action.is_empty() and not modal and not phone_screen:
 		var feet := Rect2(arthur.world_x - 18, arthur.FEET_Y - 100, 36, 100)
 		if feet.intersects(contact_zone, true):
@@ -108,6 +121,53 @@ func _process(delta: float) -> void:
 			pending_action = {}
 			arthur.target_x = arthur.world_x
 			dispatch(action, {})
+
+func pan_while_walking(direction: float) -> void:
+	if arthur.room == &"bedroom":
+		return
+	for hit in current_hits:
+		var pan := find_action(hit, "MOUSE_ENTER", "NAVIGATE")
+		if pan.is_empty():
+			continue
+		var zone := hit_rect(hit)
+		var x := arthur.global_position.x
+		if (direction < 0 and zone.position.x == 0 and x <= zone.end.x) or (direction > 0 and zone.position.x > 0 and x >= zone.position.x):
+			go_to(pan.to, pan.time)
+			return
+
+func use_nearby() -> void:
+	if not arthur.backdrop:
+		return
+	for hit in current_hits:
+		if not hit.get("approach", false):
+			continue
+		var zone := hit_rect(hit).grow(60.0)
+		if arthur.global_position.x >= zone.position.x and arthur.global_position.x <= zone.end.x:
+			var action := find_action(hit, "ON_CLICK", "NAVIGATE")
+			if not action.is_empty():
+				interact(action, hit)
+				return
+
+func step_back() -> void:
+	if phone_screen:
+		close_phone()
+		return
+	if not return_from_inspection():
+		pending_action = {}
+		arthur.target_x = arthur.world_x
+
+func return_from_inspection() -> bool:
+	var screens := [shown_id]
+	for i in range(preview_stack.size() - 1, -1, -1):
+		screens.append(preview_stack[i].id)
+	for id in screens:
+		for hit in flow[id].hits:
+			if hit.label == "Group 3" or (id == "428:44" and hit.label == "arrow 2"):
+				var action := find_action(hit, "ON_CLICK", "NAVIGATE")
+				if not action.is_empty():
+					dispatch(action, hit)
+					return true
+	return false
 
 func interact(action: Dictionary, hit: Dictionary) -> void:
 	if not hit.get("approach", false) or arthur.backdrop == null:
@@ -528,7 +588,7 @@ func open_panel(kind: String) -> void:
 	modal = UI.new()
 	$Interface.add_child(modal)
 	modal.setup(self, kind)
-	sound.stream_paused = true
+	sound.select(shown_id, phone_id, true)
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func close_panel() -> void:
@@ -564,7 +624,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_panel()
 		elif phone_screen:
 			close_phone()
-		else:
+		elif not return_from_inspection():
 			open_panel("pause")
 		get_viewport().set_input_as_handled()
 		return
@@ -575,5 +635,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		click_at(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_ENTER, KEY_SPACE] and flow[shown_id].has("timer"):
+		if event.is_action_pressed("step_back"):
+			step_back()
+		elif event.is_action_pressed("use_nearby") and not phone_screen:
+			use_nearby()
+		elif event.keycode in [KEY_ENTER, KEY_SPACE] and flow[shown_id].has("timer"):
 			dispatch(flow[shown_id].timer, {})

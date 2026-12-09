@@ -33,4 +33,4 @@ func select(screen: String, phone: String, paused: bool) -> void:
 			stream = TRACKS[cue]
 			volume_db = -18.0 if cue in ["theme", "static"] else -12.0
 			play()
-	stream_paused = paused
+	stream_paused = paused and cue != "theme"
