@@ -22,6 +22,8 @@ var sound := preload("res://game/soundscape.gd").new()
 var arthur := preload("res://game/arthur.gd").new()
 
 var pending_action: Dictionary = {}
+var keyboard_approach := false
+var door_hint := Label.new()
 var contact_zone := Rect2()
 
 var flow: Dictionary
@@ -53,6 +55,12 @@ var scene_cache: Dictionary = {}
 	ProjectSettings.get_setting("display/window/size/window_height_override"))
 
 func _ready() -> void:
+	door_hint.text = "[ E ]"
+	door_hint.add_theme_font_size_override("font_size", 34)
+	door_hint.add_theme_constant_override("outline_size", 8)
+	door_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	door_hint.hide()
+	$Interface.add_child(door_hint)
 	add_child(sound)
 	arthur.name = "Arthur"
 	add_child(arthur)
@@ -99,7 +107,7 @@ func _process(delta: float) -> void:
 	var blocked := modal != null or phone_screen != null
 	var manual := false
 	var direction := 0.0
-	if arthur.backdrop and not blocked:
+	if arthur.backdrop and not blocked and not (keyboard_approach and not pending_action.is_empty()):
 		manual = Input.is_action_pressed("walk_left") or Input.is_action_pressed("walk_right")
 		if manual:
 			direction = Input.get_axis("walk_left", "walk_right")
@@ -108,8 +116,7 @@ func _process(delta: float) -> void:
 	arthur.advance(delta, blocked)
 	if manual:
 		arthur.target_x = arthur.world_x
-		if direction != 0.0:
-			pan_while_walking(direction)
+
 	if not pending_action.is_empty() and not modal and not phone_screen:
 		var feet := Rect2(arthur.world_x - 18, arthur.FEET_Y - 100, 36, 100)
 		if feet.intersects(contact_zone, true):
@@ -122,31 +129,30 @@ func _process(delta: float) -> void:
 			arthur.target_x = arthur.world_x
 			dispatch(action, {})
 
-func pan_while_walking(direction: float) -> void:
-	if arthur.room == &"bedroom":
-		return
+	update_door_hint()
+
+func nearby_target() -> Dictionary:
+	if modal or phone_screen or not arthur.backdrop:
+		return {}
 	for hit in current_hits:
-		var pan := find_action(hit, "MOUSE_ENTER", "NAVIGATE")
-		if pan.is_empty():
-			continue
-		var zone := hit_rect(hit)
-		var x := arthur.global_position.x
-		if (direction < 0 and zone.position.x == 0 and x <= zone.end.x) or (direction > 0 and zone.position.x > 0 and x >= zone.position.x):
-			go_to(pan.to, pan.time)
-			return
+		if hit.get("approach", false):
+			var zone := hit_rect(hit).grow(18)
+			if arthur.global_position.x >= zone.position.x and arthur.global_position.x <= zone.end.x:
+				return hit
+	return {}
+
+func update_door_hint() -> void:
+	var hit := nearby_target()
+	door_hint.visible = not hit.is_empty() and find_action(hit, "ON_CLICK").get("to", "") != "428:44" and pending_action.is_empty()
+	if door_hint.visible:
+		var rect := hit_rect(hit)
+		door_hint.position = Vector2(clampf(rect.get_center().x - door_hint.size.x / 2, 10, 1910 - door_hint.size.x), rect.position.y + 60)
 
 func use_nearby() -> void:
-	if not arthur.backdrop:
-		return
-	for hit in current_hits:
-		if not hit.get("approach", false):
-			continue
-		var zone := hit_rect(hit).grow(60.0)
-		if arthur.global_position.x >= zone.position.x and arthur.global_position.x <= zone.end.x:
-			var action := find_action(hit, "ON_CLICK", "NAVIGATE")
-			if not action.is_empty():
-				interact(action, hit)
-				return
+	var hit := nearby_target()
+	if not hit.is_empty():
+		interact(find_action(hit, "ON_CLICK", "NAVIGATE"), hit)
+		keyboard_approach = true
 
 func step_back() -> void:
 	if phone_screen:
@@ -170,6 +176,7 @@ func return_from_inspection() -> bool:
 	return false
 
 func interact(action: Dictionary, hit: Dictionary) -> void:
+	keyboard_approach = false
 	if not hit.get("approach", false) or arthur.backdrop == null:
 		dispatch(action, hit)
 		return
@@ -281,6 +288,15 @@ func _show_screen(id: String, seconds: float) -> void:
 	arthur.enter_screen(current_screen, self)
 	shown_id = id
 	current_hits = flow[id].hits.duplicate(true)
+	if arthur.room == &"kitchen":
+		var source := "586:345" if day == 2 else "572:269"
+		if not current_hits.any(func(h: Dictionary) -> bool: return h.get("approach", false)):
+			for h in flow[source].hits:
+				if h.get("approach", false):
+					var door: Dictionary = h.duplicate(true)
+					door.r[0] += 277 - arthur.authored_origin
+					current_hits.append(door)
+	update_door_hint()
 	add_navigation_arrows()
 	sound.select(shown_id, phone_id, modal != null)
 	if id == MENU and not read_progress().is_empty():
@@ -328,6 +344,7 @@ func _animate_change(old: Node2D, fresh: Node2D, seconds: float) -> void:
 			if not previous.has(key): previous[key] = []
 			previous[key].append(item)
 	for item in fresh.get_children():
+		if item == arthur.backdrop or arthur.scenery.has(item): continue
 		if item is not Sprite2D or not item.visible or not item.texture:
 			continue
 		var peers: Array = previous.get(item.texture.resource_path, [])
@@ -380,6 +397,8 @@ func hit_rect(hit: Dictionary, screen: Node2D = null) -> Rect2:
 		var view := screen if screen != null else current_screen
 		var panorama := view.get_node("Panorama") as Sprite2D
 		return panorama.transform * rect
+	if screen == null and not phone_screen and arthur.room == &"kitchen" and not str(hit.label).begins_with("mobile") and find_action(hit, "MOUSE_ENTER").is_empty():
+		rect.position.x += arthur.authored_origin - arthur.camera_offset
 	return rect
 
 func targets() -> Array:
@@ -624,7 +643,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_panel()
 		elif phone_screen:
 			close_phone()
-		elif not return_from_inspection():
+		elif shown_id != MENU and not return_from_inspection():
 			open_panel("pause")
 		get_viewport().set_input_as_handled()
 		return

@@ -15,7 +15,9 @@ var room: StringName
 var positions: Dictionary = {}
 var world_x := 0.0
 var target_x := 0.0
-var bedroom_offset := 0.0
+var camera_offset := 0.0
+var authored_origin := 0.0
+var scenery: Dictionary = {}
 var facing := 0.0
 
 func _ready() -> void:
@@ -23,7 +25,7 @@ func _ready() -> void:
 	centered = false
 	# All source frames share a canvas. Anchor that canvas at the soles.
 	offset = Vector2(-192, -739)
-	scale = Vector2(0.70, 0.70)
+	scale = Vector2.ONE * (0.88 * 0.90)
 	hide()
 
 func reset_walk() -> void:
@@ -43,6 +45,7 @@ func enter_screen(screen: Node2D, parking: Node2D) -> void:
 		next_room = &"living_room"
 		next = screen.get_node_or_null("rooms_gostinaya_2_0") as Sprite2D
 		start_x = 1250.0
+	scenery.clear()
 	backdrop = next
 	if backdrop == null:
 		room = &""
@@ -59,13 +62,26 @@ func enter_screen(screen: Node2D, parking: Node2D) -> void:
 		play(&"idle")
 	reparent(backdrop, false)
 	backdrop.move_child(self, 0)
-	if room == &"bedroom":
-		if entered:
-			facing = 0.0
-			bedroom_offset = camera_target()
-		backdrop.position.x = -bedroom_offset
+	authored_origin = backdrop.region_rect.position.x if backdrop.region_enabled else -backdrop.position.x
+	backdrop.region_enabled = false
+	if room == &"kitchen":
+		for node in screen.get_children():
+			if node == backdrop or not (node is Sprite2D or node is AnimatedSprite2D):
+				continue
+			if str(node.name).begins_with("mobile_") or str(node.name).begins_with("ikonka_"):
+				continue
+			scenery[node] = node.position.x + authored_origin
+	if entered:
+		facing = 0.0
+		camera_offset = camera_target()
+	apply_camera()
 	show()
 	place_on_floor()
+
+func apply_camera() -> void:
+	backdrop.position.x = -camera_offset
+	for node in scenery:
+		node.position.x = float(scenery[node]) - camera_offset
 
 func camera_origin() -> Vector2:
 	return backdrop.region_rect.position if backdrop.region_enabled else Vector2.ZERO
@@ -102,7 +118,6 @@ func advance(delta: float, blocked: bool) -> void:
 		if animation != clip or not is_playing():
 			play(clip)
 		positions[room] = world_x
-		if room == &"bedroom":
-			bedroom_offset = lerpf(bedroom_offset, camera_target(), 1.0 - exp(-5.0 * delta))
-			backdrop.position.x = -bedroom_offset
+		camera_offset = lerpf(camera_offset, camera_target(), 1.0 - exp(-5.0 * delta))
+		apply_camera()
 	place_on_floor()

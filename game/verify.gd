@@ -87,7 +87,7 @@ func check_actor(expected_room: StringName) -> void:
 func check_keyboard_walk() -> void:
 	var actor = game.arthur
 	var start: float = actor.world_x
-	for pair in [[KEY_A, KEY_LEFT, "walk_left"], [KEY_D, KEY_RIGHT, "walk_right"], [KEY_W, KEY_UP, "use_nearby"], [KEY_S, KEY_DOWN, "step_back"]]:
+	for pair in [[KEY_A, KEY_LEFT, "walk_left"], [KEY_D, KEY_RIGHT, "walk_right"], [KEY_E, KEY_UP, "use_nearby"], [KEY_F, KEY_DOWN, "step_back"]]:
 		for key in [pair[0], pair[1]]:
 			var event := InputEventKey.new()
 			event.physical_keycode = key
@@ -187,6 +187,11 @@ func run(owner_game: Node) -> void:
 	game.go_to(game.MENU)
 	check(ProjectSettings.get_setting("display/window/size/mode") == Window.MODE_FULLSCREEN, "Fresh installs must start fullscreen")
 	await check_menu()
+	var menu_escape := InputEventKey.new()
+	menu_escape.keycode = KEY_ESCAPE
+	menu_escape.pressed = true
+	game.get_viewport().push_input(menu_escape, true)
+	check(not game.modal, "Main menu Escape opened pause")
 	game.move_pointer(Vector2(320, 705))
 	game.click_at(Vector2(320, 705))
 	check(game.modal != null, "Settings button did not open")
@@ -252,7 +257,15 @@ func run(owner_game: Node) -> void:
 	activate("472:12")
 	check(game.shown_id == "478:5", "The medicine reappeared in the nightstand")
 	game.go_to(game.BEDROOM)
-	step("572:269")
+	game.arthur.world_x = 410
+	game.arthur.target_x = 410
+	game._process(0)
+	check(game.door_hint.visible, "Missing bedroom door hint")
+	Input.action_press("walk_left")
+	game.use_nearby()
+	finish_approach()
+	Input.action_release("walk_left")
+	check(game.shown_id == "572:269", "Held A cancelled door interaction")
 	check_actor(&"kitchen")
 	var actor = game.arthur
 	actor.walk_to(actor.backdrop.to_global(Vector2(2196, 930)))
@@ -307,7 +320,11 @@ func run(owner_game: Node) -> void:
 	var left_x: float = game.arthur.global_position.x
 	step("601:320", "MOUSE_ENTER")
 	check_actor(&"living_room")
-	check(is_equal_approx(left_x - game.arthur.global_position.x, 709.0), "Arthur did not move with the living room camera")
+	check(is_equal_approx(left_x, game.arthur.global_position.x), "Changing room view jumped the camera")
+	var before: float = game.arthur.camera_offset
+	game.arthur.target_x = 2250
+	game._process(2.5)
+	check(game.arthur.camera_offset > before + 100, "Living room camera did not follow")
 	game.go_to(game.MENU)
 	game.arthur.reset_walk()
 	game.day = 1
