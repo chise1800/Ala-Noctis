@@ -16,6 +16,9 @@ const TitleMenu := preload("res://game/title_menu.gd")
 
 var arthur := preload("res://game/arthur.gd").new()
 
+var pending_action: Dictionary = {}
+var contact_zone := Rect2()
+
 var flow: Dictionary
 var current_id := ""
 var shown_id := ""
@@ -82,6 +85,31 @@ func _clear_layer(parent: Node) -> void:
 
 func _process(delta: float) -> void:
 	arthur.advance(delta, modal != null or phone_screen != null, reduce_motion)
+	if not pending_action.is_empty() and not modal and not phone_screen:
+		var feet := Rect2(arthur.world_x - 18, arthur.FEET_Y - 100, 36, 100)
+		if feet.intersects(contact_zone, true):
+			var action := pending_action
+			if arthur.room == &"bedroom" and action.to in ["572:269", "586:345"]:
+				arthur.positions[&"kitchen"] = 1900.0
+			elif arthur.room == &"kitchen" and action.to in [BEDROOM, "586:368"]:
+				arthur.positions[&"bedroom"] = 320.0
+			pending_action = {}
+			arthur.target_x = arthur.world_x
+			dispatch(action, {})
+
+func interact(action: Dictionary, hit: Dictionary) -> void:
+	if not hit.get("approach", false) or arthur.backdrop == null:
+		dispatch(action, hit)
+		return
+	var bounds: Rect2 = arthur.backdrop.global_transform.affine_inverse() * hit_rect(hit)
+	bounds.position += arthur.camera_origin()
+	# A tabletop is inspected from the same horizontal position on the floor.
+	if action.to == "428:44":
+		bounds.position.y = arthur.FEET_Y - 100
+	contact_zone = bounds
+	pending_action = action
+	arthur.target_x = bounds.get_center().x
+
 
 func start_game() -> void:
 	arthur.reset_walk()
@@ -93,6 +121,7 @@ func start_game() -> void:
 	go_to(DAY_ONE)
 
 func go_to(id: String, seconds: float = 0.0) -> void:
+	pending_action = {}
 	close_phone()
 	preview_stack.clear()
 	match id:
@@ -145,7 +174,7 @@ func _show_screen(id: String, seconds: float) -> void:
 
 func _animate_change(old: Node2D, fresh: Node2D, seconds: float) -> void:
 	var tween := fresh.create_tween().set_parallel(true)
-	var duration := minf(seconds, 0.60)
+	var duration := seconds
 	var previous: Dictionary = {}
 	for item in old.get_children():
 		if item is Sprite2D and item.visible and item.texture:
@@ -161,7 +190,10 @@ func _animate_change(old: Node2D, fresh: Node2D, seconds: float) -> void:
 		if not before.transform.is_equal_approx(item.transform):
 			var destination: Transform2D = item.transform
 			item.transform = before.transform
-			tween.tween_property(item, "transform", destination, duration).set_trans(Tween.TRANS_SINE)
+			if arthur.room == &"kitchen":
+				tween.tween_method(_spring_transform.bind(item, before.transform, destination), 0.0, 1.0, duration)
+			else:
+				tween.tween_property(item, "transform", destination, duration).set_trans(Tween.TRANS_SINE)
 		if before.region_enabled and item.region_enabled and before.region_rect.size.is_equal_approx(item.region_rect.size) and not before.region_rect.position.is_equal_approx(item.region_rect.position):
 			var target: Rect2 = item.region_rect
 			item.region_rect = before.region_rect
@@ -174,6 +206,12 @@ func _animate_change(old: Node2D, fresh: Node2D, seconds: float) -> void:
 		if retired:
 			retired.queue_free()
 	)
+
+# Figma Gentle Spring: mass 1, stiffness 100, damping 15.
+func _spring_transform(t: float, sprite: Sprite2D, start: Transform2D, finish: Transform2D) -> void:
+	var omega := sqrt(43.75)
+	var weight := 1.0 - exp(-7.5 * t) * (cos(omega * t) + 7.5 / omega * sin(omega * t))
+	sprite.transform = start.interpolate_with(finish, weight) if t < 1.0 else finish
 
 func _schedule_timer(id: String) -> void:
 	if testing or modal or not flow[id].has("timer"):
@@ -237,13 +275,13 @@ func highlight(hit: Dictionary) -> void:
 	highlighted = hit
 
 func move_pointer(pos: Vector2) -> void:
-	if modal:
+	if modal or not pending_action.is_empty():
 		return
 	if not phone_screen:
 		while not preview_stack.is_empty() and not (preview_stack.back().rect as Rect2).has_point(pos):
 			var prior: Dictionary = preview_stack.pop_back()
 			_show_screen(prior.id, 0.12)
-	var point := pos - phone_origin if phone_screen else pos
+	var point := pos - phone_screen.position if phone_screen else pos
 	var over: Dictionary = {}
 	var hand := false
 	var fields := targets()
@@ -270,14 +308,17 @@ func move_pointer(pos: Vector2) -> void:
 func click_at(pos: Vector2) -> void:
 	if modal:
 		return
-	var point := pos - phone_origin if phone_screen else pos
+	if not pending_action.is_empty():
+		arthur.target_x = arthur.world_x
+		pending_action = {}
+	var point := pos - phone_screen.position if phone_screen else pos
 	var fields := targets()
 	for index in range(fields.size() - 1, -1, -1):
 		var h: Dictionary = fields[index]
 		if hit_rect(h).has_point(point):
 			var a := find_action(h, "ON_CLICK")
 			if not a.is_empty():
-				dispatch(a, h)
+				interact(a, h)
 				return
 	if phone_screen and not Rect2(0, 97, 632, 1581).has_point(point):
 		close_phone()
@@ -289,7 +330,7 @@ func click_at(pos: Vector2) -> void:
 			for h in current_hits:
 				var a := find_action(h, "ON_CLICK")
 				if not a.is_empty() and hit_rect(h).has_point(point):
-					dispatch(a, h)
+					interact(a, h)
 					return
 		if shown_id == before:
 			arthur.walk_to(pos)
@@ -298,9 +339,11 @@ func dispatch(a: Dictionary, h: Dictionary) -> void:
 	var id := str(a.to)
 	match str(a.type):
 		"OVERLAY":
+			if id == PHONE_ONE and day == 2:
+				id = PHONE_TWO
 			var ofs: Array = a.get("offset", [-632, -943])
 			phone_origin = hit_rect(h).position + Vector2(float(ofs[0]), float(ofs[1]))
-			open_phone(id, true)
+			open_phone(id, true, float(a.get("time", 1.022)))
 		"PHONE":
 			open_phone(id, false)
 		"NAVIGATE":
@@ -325,7 +368,7 @@ func dispatch(a: Dictionary, h: Dictionary) -> void:
 						id = "569:229"
 					go_to(id, float(a.get("time", 0)))
 
-func open_phone(id: String, animate: bool) -> void:
+func open_phone(id: String, animate: bool, duration: float = 0.0) -> void:
 	clear_highlight()
 	_clear_layer($Phone)
 	phone_id = id
@@ -336,8 +379,8 @@ func open_phone(id: String, animate: bool) -> void:
 	if id in PHONE_INVENTORIES:
 		_populate_inventory()
 	if animate and not (testing or reduce_motion):
-		phone_screen.position.y += 400
-		phone_screen.create_tween().tween_property(phone_screen, "position", phone_origin, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		phone_screen.position.y = get_viewport_rect().size.y
+		phone_screen.create_tween().tween_property(phone_screen, "position", phone_origin, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _populate_inventory() -> void:
 	var item_scene := make_scene("586:277")

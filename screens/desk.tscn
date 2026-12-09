@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/tumba_png_4b990df.webp" id="r2"]
+[ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r3"]
+[ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r4"]
+[ext_resource type="Texture2D" path="res://art/ramka_dialoga_49f3c43.webp" id="r5"]
+[ext_resource type="Texture2D" path="res://art/arrow_57ae2fa.webp" id="r6"]
+[ext_resource type="Script" path="res://game/lettering.gd" id="r7"]
+[ext_resource type="FontFile" path="res://fonts/dialogue_light.ttf" id="r8"]
+[ext_resource type="FontFile" path="res://fonts/ala_noctis_game_regular.ttf" id="r9"]
+[ext_resource type="PackedScene" path="res://screens/bedroom_panorama.tscn" id="room"]
+
+[node name="desk" type="Node2D"]
+metadata/figma_node = "428:44"
+
+[node name="Panorama" parent="." instance=ExtResource("room")]
+
+[node name="tumba_png_1_1" type="Sprite2D" parent="Panorama"]
+texture = ExtResource("r2")
+centered = false
+
+[node name="mobile_close_3_2" type="Sprite2D" parent="."]
+texture = ExtResource("r3")
+centered = false
+transform = Transform2D(0.416, 0, 0, 0.416, 1689, 872)
+
+[node name="ikonka_portreta_nejtral_no_3_3" type="Sprite2D" parent="."]
+texture = ExtResource("r4")
+centered = false
+transform = Transform2D(0.19, 0, 0, 0.19, 23, 879)
+
+[node name="ramka_dialoga_1_4" type="Sprite2D" parent="."]
+texture = ExtResource("r5")
+centered = false
+transform = Transform2D(1, 0, 0, 1, 360, 731)
+
+[node name="arrow_2_5" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_6" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="arrow_2_7" type="Sprite2D" parent="."]
+texture = ExtResource("r6")
+centered = false
+visible = false
+transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
+
+[node name="desk_memory" type="Node2D" parent="."]
+script = ExtResource("r7")
+text = "This is my desk where I usually sit at my laptop and listen to old tracks from my band. There were good times..."
+design_text = "This is my desk where I usually sit at my laptop and listen to old tracks from my band. There were good times..."
+font = ExtResource("r8")
+ink = Color(1, 1, 1, 1)
+line_width = 1045
+type_size = 28
+transform = Transform2D(1, 0, 0, 1, 426, 851)
+
+[node name="artur_9" type="Node2D" parent="."]
+script = ExtResource("r7")
+text = "Artur"
+design_text = "Artur"
+font = ExtResource("r9")
+ink = Color(1, 1, 1, 1)
+line_width = 105
+type_size = 48
+glyph_layout = PackedFloat32Array(65, 0, 37.092, 48, 114, 21.703, 37.092, 48, 116, 42.891, 37.092, 48, 117, 61.5, 37.092, 48, 114, 83.672, 37.092, 48)
+transform = Transform2D(1, 0, 0, 1, 422, 784)

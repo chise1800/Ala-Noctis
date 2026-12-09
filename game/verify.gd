@@ -8,6 +8,12 @@ func check(ok: bool, message: String) -> void:
 		failed.append(message)
 		push_error(message)
 
+func finish_approach() -> void:
+	for tick in range(480):
+		if game.pending_action.is_empty(): return
+		game._process(1.0 / 60.0)
+	check(false, "Arthur could not reach the interaction")
+
 func activate(target: String, event: String = "ON_CLICK") -> bool:
 	var fields: Array = game.targets()
 	for h in fields:
@@ -16,7 +22,9 @@ func activate(target: String, event: String = "ON_CLICK") -> bool:
 				continue
 			var p: Vector2 = game.hit_rect(h).get_center()
 			if game.phone_screen: p += game.phone_origin
-			if event == "ON_CLICK": game.click_at(p)
+			if event == "ON_CLICK":
+				game.click_at(p)
+				finish_approach()
 			elif event == "AFTER_TIMEOUT": game.dispatch(a, h)
 			else: game.move_pointer(p)
 			return game.shown_id == target or game.phone_id == target
@@ -157,7 +165,14 @@ func run(owner_game: Node) -> void:
 	check_bedroom()
 	check_walk()
 	await check_walk_frames()
+	step("428:44")
+	step(game.BEDROOM)
+	game.click_at(Vector2(203, 560))
+	check(game.shown_id == game.BEDROOM and not game.pending_action.is_empty(), "Door opened before contact")
+	game.click_at(Vector2(1350, 815))
+	check(game.pending_action.is_empty(), "Floor click did not cancel door approach")
 	game.click_at(Vector2(1700, 590))
+	finish_approach()
 	check(game.shown_id == "596:178", "Right door did not respond on day one")
 	step("596:193")
 	step(game.BEDROOM)
@@ -166,6 +181,7 @@ func run(owner_game: Node) -> void:
 	game.move_pointer(Vector2(1700, 590))
 	check(game.shown_id == game.BEDROOM, "Leaving the nightstand moved the camera")
 	game.click_at(Vector2(203, 560))
+	finish_approach()
 	check(game.shown_id == "572:269", "Left door did not respond on day one")
 	game.go_to(game.BEDROOM)
 	step(game.PHONE_ONE)
@@ -220,9 +236,11 @@ func run(owner_game: Node) -> void:
 	step(game.PHONE_TWO)
 	game.close_phone()
 	game.click_at(Vector2(203, 560))
+	finish_approach()
 	check(game.shown_id == "586:345", "Left door did not respond on day two")
 	step("586:368")
 	game.click_at(Vector2(1700, 590))
+	finish_approach()
 	check(game.shown_id == "596:209", "Could not use the key from the single bedroom view")
 	step(game.USE_KEY)
 	check(game.door_open and not game.has_key, "Key was not consumed")

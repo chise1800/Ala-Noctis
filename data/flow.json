@@ -1074,7 +1074,8 @@
       "time": 1.022
      }
     ],
-    "space": "panorama"
+    "space": "panorama",
+    "approach": true
    },
    {
     "r": [
@@ -1092,7 +1093,27 @@
       "time": 1.022
      }
     ],
-    "space": "panorama"
+    "space": "panorama",
+    "approach": true
+   },
+   {
+    "r": [
+     1145,
+     425,
+     390,
+     245
+    ],
+    "space": "panorama",
+    "label": "Desk and laptop",
+    "approach": true,
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "428:44",
+      "time": 0.3
+     }
+    ]
    }
   ]
  },
@@ -1210,6 +1231,25 @@
      }
     ],
     "space": "panorama"
+   },
+   {
+    "r": [
+     1145,
+     425,
+     390,
+     245
+    ],
+    "space": "panorama",
+    "label": "Desk and laptop",
+    "approach": true,
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "428:44",
+      "time": 0.3
+     }
+    ]
    }
   ]
  },
@@ -1273,7 +1313,8 @@
       "to": "560:449",
       "time": 1.022
      }
-    ]
+    ],
+    "approach": true
    },
    {
     "r": [
@@ -3314,7 +3355,8 @@
       "to": "586:368",
       "time": 1.022
      }
-    ]
+    ],
+    "approach": true
    },
    {
     "r": [
@@ -3473,7 +3515,8 @@
       "time": 1.022
      }
     ],
-    "space": "panorama"
+    "space": "panorama",
+    "approach": true
    },
    {
     "r": [
@@ -3512,7 +3555,27 @@
       "time": 1.022
      }
     ],
-    "space": "panorama"
+    "space": "panorama",
+    "approach": true
+   },
+   {
+    "r": [
+     1145,
+     425,
+     390,
+     245
+    ],
+    "space": "panorama",
+    "label": "Desk and laptop",
+    "approach": true,
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "428:44",
+      "time": 0.3
+     }
+    ]
    }
   ]
  },
@@ -4128,6 +4191,66 @@
       "to": "601:309",
       "time": 1.022
      }
+    ]
+   }
+  ]
+ },
+ "428:44": {
+  "scene": "res://screens/desk.tscn",
+  "size": [
+   1920,
+   1080
+  ],
+  "hits": [
+   {
+    "r": [
+     1689,
+     872,
+     208,
+     208
+    ],
+    "label": "mobile close 3",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "OVERLAY",
+      "to": "560:701",
+      "time": 1.022,
+      "offset": [
+       -632,
+       -943
+      ]
+     }
+    ]
+   },
+   {
+    "r": [
+     1432,
+     968,
+     76,
+     76
+    ],
+    "label": "arrow 2",
+    "a": [
+     {
+      "event": "ON_HOVER",
+      "type": "SWAP_STATE",
+      "to": "486:42",
+      "time": 1.022
+     },
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "560:449",
+      "time": 0.3
+     }
+    ],
+    "normal": [
+     "arrow_2_5"
+    ],
+    "hover": [
+     "arrow_2_6",
+     "arrow_2_7"
     ]
    }
   ]
