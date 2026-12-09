@@ -93,6 +93,24 @@ func check_walk() -> void:
 	actor.advance(5.0, false, false)
 	check(is_equal_approx(actor.world_x, actor.target_x) and actor.animation == &"idle", "Arthur did not stop at the click")
 
+func check_walk_frames() -> void:
+	var actor = game.arthur
+	var initial_x: float = actor.world_x
+	var previous_setting: bool = game.reduce_motion
+	for reduced in [false, true]:
+		game.reduce_motion = reduced
+		for direction in [1, -1]:
+			actor.world_x = initial_x
+			actor.target_x = initial_x + 740 * direction
+			var frames_seen := {}
+			for sample in range(11):
+				await game.get_tree().create_timer(0.10).timeout
+				frames_seen[actor.frame] = true
+			check(frames_seen.size() >= 5, "Arthur slid without cycling walk frames")
+	actor.target_x = initial_x
+	actor.world_x = initial_x
+	game.reduce_motion = previous_setting
+
 func check_bedroom() -> void:
 	check_actor(&"bedroom")
 	var screen: Node2D = game.current_screen
@@ -138,6 +156,7 @@ func run(owner_game: Node) -> void:
 	step(game.BEDROOM, "AFTER_TIMEOUT")
 	check_bedroom()
 	check_walk()
+	await check_walk_frames()
 	game.click_at(Vector2(1700, 590))
 	check(game.shown_id == "596:178", "Right door did not respond on day one")
 	step("596:193")

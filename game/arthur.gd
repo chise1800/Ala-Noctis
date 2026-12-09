@@ -70,7 +70,7 @@ func walk_to(point: Vector2) -> void:
 func advance(delta: float, blocked: bool, reduced: bool) -> void:
 	if backdrop == null:
 		return
-	speed_scale = 0.0 if blocked or reduced else 1.0
+	speed_scale = 0.0 if blocked else 1.0
 	if not blocked:
 		var direction := signf(target_x - world_x)
 		world_x = move_toward(world_x, target_x, delta * WALK_SPEED)
@@ -79,7 +79,8 @@ func advance(delta: float, blocked: bool, reduced: bool) -> void:
 			clip = &"walk_left" if direction < 0.0 else &"walk_right"
 		if animation != clip or not is_playing():
 			play(clip)
-		if reduced:
+		if reduced and clip == &"idle":
+			speed_scale = 0.0
 			frame = 0
 		positions[room] = world_x
 	place_on_floor()
