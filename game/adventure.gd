@@ -122,7 +122,9 @@ func _process(delta: float) -> void:
 		var feet := Rect2(arthur.world_x - 18, arthur.FEET_Y - 100, 36, 100)
 		if feet.intersects(contact_zone, true):
 			var action := pending_action
-			if arthur.room == &"living_room" and action.to == "586:368":
+			if action.to == "601:309":
+				arthur.positions[&"living_room"] = 300.0
+			elif arthur.room == &"living_room" and action.to == "586:368":
 				arthur.positions[&"bedroom"] = 2260.0
 			elif arthur.room == &"bedroom" and action.to in ["572:269", "586:345"]:
 				arthur.positions[&"kitchen"] = 1850.0
@@ -152,6 +154,14 @@ func update_door_hint() -> void:
 		door_hint.position = Vector2(clampf(rect.get_center().x - door_hint.size.x / 2, 10, 1910 - door_hint.size.x), rect.position.y + 60)
 
 func use_nearby() -> void:
+	if shown_id == "596:209":
+		for hit in current_hits:
+			var unlock := find_action(hit, "ON_CLICK", "NAVIGATE")
+			if unlock.get("to") == USE_KEY:
+				dispatch(unlock, hit)
+				return
+	if shown_id in ["601:266", "601:279"] and advance_dialogue():
+		return
 	var hit := nearby_target()
 	if not hit.is_empty():
 		interact(find_action(hit, "ON_CLICK", "NAVIGATE"), hit)
@@ -166,12 +176,15 @@ func step_back() -> void:
 		arthur.target_x = arthur.world_x
 
 func return_from_inspection() -> bool:
+	if shown_id == "428:44":
+		go_to("laptop:desktop")
+		return true
 	var screens := [shown_id]
 	for i in range(preview_stack.size() - 1, -1, -1):
 		screens.append(preview_stack[i].id)
 	for id in screens:
 		for hit in flow[id].hits:
-			if hit.label == "Group 3" or (id == "428:44" and hit.label == "arrow 2"):
+			if hit.label == "Group 3":
 				var action := find_action(hit, "ON_CLICK", "NAVIGATE")
 				if not action.is_empty():
 					dispatch(action, hit)
@@ -186,7 +199,7 @@ func interact(action: Dictionary, hit: Dictionary) -> void:
 	var bounds: Rect2 = arthur.backdrop.global_transform.affine_inverse() * hit_rect(hit)
 	bounds.position += arthur.camera_origin()
 	# A tabletop is inspected from the same horizontal position on the floor.
-	if action.to == "428:44":
+	if action.to in ["428:44", "569:241", "586:357"]:
 		bounds.position.y = arthur.FEET_Y - 100
 	contact_zone = bounds
 	pending_action = action
@@ -305,6 +318,10 @@ func _show_screen(id: String, seconds: float) -> void:
 					var door: Dictionary = h.duplicate(true)
 					door.r[0] += 277 - arthur.authored_origin
 					current_hits.append(door)
+		var window := _action_area(Rect2(24, 106, 478, 620), "569:241" if day == 1 else "586:357", "Window")
+		window.space = "room_world"
+		window.approach = true
+		current_hits.append(window)
 	update_door_hint()
 	add_navigation_arrows()
 	sound.select(shown_id, phone_id, modal != null)
@@ -584,7 +601,7 @@ func dispatch(a: Dictionary, h: Dictionary) -> void:
 func open_phone(id: String, animate: bool, duration: float = 0.0) -> void:
 	clear_highlight()
 	_clear_layer($Phone)
-	$Stage.modulate = Color(0.8, 0.8, 0.8)
+	$Stage.modulate = Color(0.48, 0.48, 0.48)
 	phone_id = id
 	phone_screen = make_scene(id)
 	$Phone.add_child(phone_screen)

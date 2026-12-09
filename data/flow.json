@@ -4134,10 +4134,10 @@
    },
    {
     "r": [
-     2204,
-     227,
-     295,
-     747
+     2186,
+     239,
+     278,
+     737
     ],
     "label": "Rectangle 36",
     "a": [
@@ -4148,7 +4148,8 @@
       "time": 1.022
      }
     ],
-    "space": "panorama"
+    "space": "panorama",
+    "approach": true
    }
   ]
  },
@@ -4293,22 +4294,18 @@
   "hits": [
    {
     "r": [
-     1689,
-     872,
-     208,
-     208
+     0,
+     0,
+     1920,
+     1080
     ],
-    "label": "mobile close 3",
+    "label": "Dismiss dialogue",
     "a": [
      {
       "event": "ON_CLICK",
-      "type": "OVERLAY",
-      "to": "560:701",
-      "time": 1.022,
-      "offset": [
-       -632,
-       -943
-      ]
+      "type": "NAVIGATE",
+      "to": "laptop:desktop",
+      "time": 0
      }
     ]
    },
@@ -4330,8 +4327,8 @@
      {
       "event": "ON_CLICK",
       "type": "NAVIGATE",
-      "to": "560:449",
-      "time": 0.3
+      "to": "laptop:desktop",
+      "time": 0
      }
     ],
     "normal": [
@@ -4341,7 +4338,16 @@
      "arrow_2_6",
      "arrow_2_7"
     ]
-   },
+   }
+  ]
+ },
+ "laptop:desktop": {
+  "scene": "res://screens/laptop_desktop.tscn",
+  "size": [
+   1920,
+   1080
+  ],
+  "hits": [
    {
     "r": [
      475,
@@ -4355,6 +4361,23 @@
       "event": "ON_CLICK",
       "type": "LAPTOP_NOTE",
       "to": "note"
+     }
+    ]
+   },
+   {
+    "r": [
+     800,
+     940,
+     320,
+     140
+    ],
+    "label": "Group 3",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "560:449",
+      "time": 0
      }
     ]
    }
