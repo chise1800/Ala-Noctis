@@ -159,9 +159,10 @@ func check_bedroom() -> void:
 	var view = game.arthur.backdrop
 	var outline = view.get_node("DeskOutline")
 	game.move_pointer(view.to_global(Vector2(1370, 610)))
-	check(outline.visible, "Laptop hover did not outline the desk")
+	var eye := outline.get_node("InspectEye/Blink") as AnimatedSprite2D
+	check(outline.visible and eye.is_visible_in_tree() and eye.is_playing(), "Desk hover did not show the animated eye")
 	game.move_pointer(view.to_global(Vector2(1250, 735)))
-	check(not outline.visible, "Desk outline persisted in empty space below tabletop")
+	check(not outline.visible and not eye.is_visible_in_tree(), "Desk indicator persisted in empty space below tabletop")
 	check_actor(&"bedroom")
 	var screen: Node2D = game.current_screen
 	var panorama := screen.get_node("Panorama") as Sprite2D
