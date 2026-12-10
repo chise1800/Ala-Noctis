@@ -1098,10 +1098,10 @@
    },
    {
     "r": [
-     1145,
-     425,
-     390,
-     245
+     1090,
+     570,
+     460,
+     254
     ],
     "space": "panorama",
     "label": "Desk and laptop",
@@ -1113,6 +1113,10 @@
       "to": "428:44",
       "time": 0.3
      }
+    ],
+    "shape": "desk",
+    "hover": [
+     "Panorama/DeskOutline"
     ]
    }
   ]
@@ -1234,10 +1238,10 @@
    },
    {
     "r": [
-     1145,
-     425,
-     390,
-     245
+     1090,
+     570,
+     460,
+     254
     ],
     "space": "panorama",
     "label": "Desk and laptop",
@@ -1249,6 +1253,10 @@
       "to": "428:44",
       "time": 0.3
      }
+    ],
+    "shape": "desk",
+    "hover": [
+     "Panorama/DeskOutline"
     ]
    }
   ]
@@ -3611,10 +3619,10 @@
    },
    {
     "r": [
-     1145,
-     425,
-     390,
-     245
+     1090,
+     570,
+     460,
+     254
     ],
     "space": "panorama",
     "label": "Desk and laptop",
@@ -3626,6 +3634,10 @@
       "to": "428:44",
       "time": 0.3
      }
+    ],
+    "shape": "desk",
+    "hover": [
+     "Panorama/DeskOutline"
     ]
    }
   ]

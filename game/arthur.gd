@@ -61,7 +61,7 @@ func enter_screen(screen: Node2D, parking: Node2D) -> void:
 		target_x = world_x
 		play(&"idle")
 	reparent(backdrop, false)
-	backdrop.move_child(self, 0)
+	backdrop.move_child(self, 1 if backdrop.has_node("DeskOutline") else 0)
 	authored_origin = backdrop.region_rect.position.x if backdrop.region_enabled else -backdrop.position.x
 	backdrop.region_enabled = false
 	if room == &"kitchen":

@@ -156,6 +156,12 @@ func check_idle() -> void:
 	game.reduce_motion = saved
 
 func check_bedroom() -> void:
+	var view = game.arthur.backdrop
+	var outline = view.get_node("DeskOutline")
+	game.move_pointer(view.to_global(Vector2(1370, 610)))
+	check(outline.visible, "Laptop hover did not outline the desk")
+	game.move_pointer(view.to_global(Vector2(1250, 735)))
+	check(not outline.visible, "Desk outline persisted in empty space below tabletop")
 	check_actor(&"bedroom")
 	var screen: Node2D = game.current_screen
 	var panorama := screen.get_node("Panorama") as Sprite2D
@@ -219,7 +225,7 @@ func run(owner_game: Node) -> void:
 	step(game.BEDROOM)
 	game.click_at(game.arthur.backdrop.to_global(Vector2(278, 550)))
 	check(game.shown_id == game.BEDROOM and not game.pending_action.is_empty(), "Door opened before contact")
-	game.click_at(game.arthur.backdrop.to_global(Vector2(1840, 930)))
+	game.click_at(game.arthur.backdrop.to_global(Vector2(1660, 930)))
 	check(game.pending_action.is_empty(), "Floor click did not cancel door approach")
 	game.click_at(game.arthur.backdrop.to_global(Vector2(2300, 570)))
 	finish_approach()

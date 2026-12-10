@@ -37,6 +37,7 @@ var current_screen: Node2D
 var phone_screen: Node2D
 var current_hits: Array = []
 var phone_hits: Array = []
+var last_pointer := Vector2(-1, -1)
 var highlighted: Dictionary = {}
 var day := 1
 var has_key := false
@@ -114,7 +115,13 @@ func _process(delta: float) -> void:
 			direction = Input.get_axis("walk_left", "walk_right")
 			pending_action = {}
 			arthur.target_x = arthur.floor_x(arthur.world_x + direction * arthur.WALK_SPEED)
+	var previous_offset := arthur.camera_offset
 	arthur.advance(delta, blocked)
+	if not blocked and arthur.room == &"bedroom" and not is_equal_approx(previous_offset, arthur.camera_offset) and last_pointer.x >= 0 and pending_action.is_empty():
+		for hit in current_hits:
+			if hit.get("shape") == "desk" and (highlighted == hit or pointer_hits(hit, last_pointer)):
+				move_pointer(last_pointer)
+				break
 	if manual:
 		arthur.target_x = arthur.world_x
 
@@ -458,6 +465,23 @@ func hit_rect(hit: Dictionary, screen: Node2D = null) -> Rect2:
 		rect.position.x += arthur.authored_origin - arthur.camera_offset
 	return rect
 
+# Silhouette in the desk outline texture, measured from its upper-left corner.
+var desk_shape :=  PackedVector2Array([
+	Vector2(15, 220), Vector2(20, 74), Vector2(59, 51), Vector2(235, 55),
+	Vector2(239, 14), Vector2(375, 10), Vector2(378, 48), Vector2(444, 77),
+	Vector2(449, 226), Vector2(432, 233), Vector2(383, 199), Vector2(385, 148),
+	Vector2(375, 148), Vector2(372, 244), Vector2(258, 244), Vector2(256, 150),
+	Vector2(83, 150), Vector2(76, 196), Vector2(33, 222)
+])
+
+func pointer_hits(hit: Dictionary, point: Vector2) -> bool:
+	var rect := hit_rect(hit)
+	if not rect.has_point(point):
+		return false
+	if hit.get("shape") == "desk":
+		return Geometry2D.is_point_in_polygon(point - rect.position, desk_shape)
+	return true
+
 func targets() -> Array:
 	return phone_hits if phone_screen else current_hits
 
@@ -494,6 +518,7 @@ func highlight(hit: Dictionary) -> void:
 	highlighted = hit
 
 func move_pointer(pos: Vector2) -> void:
+	last_pointer = pos
 	if modal or not pending_action.is_empty():
 		return
 	if current_screen is TitleMenu:
@@ -508,13 +533,14 @@ func move_pointer(pos: Vector2) -> void:
 	var fields := targets()
 	for index in range(fields.size() - 1, -1, -1):
 		var h: Dictionary = fields[index]
-		if not hit_rect(h).has_point(point):
+		if not pointer_hits(h, point):
 			continue
 		hand = hand or not find_action(h, "ON_CLICK").is_empty()
 		if not find_action(h, "ON_CLICK", "OVERLAY").is_empty():
 			break
 		if over.is_empty() and h.has("hover") and not h.hover.is_empty():
 			over = h
+			if h.get("shape") == "desk": break
 		if not phone_screen:
 			var pan := find_action(h, "MOUSE_ENTER", "NAVIGATE")
 			if not pan.is_empty() and pan.to != shown_id:
@@ -541,7 +567,7 @@ func click_at(pos: Vector2) -> void:
 	var fields := targets()
 	for index in range(fields.size() - 1, -1, -1):
 		var h: Dictionary = fields[index]
-		if hit_rect(h).has_point(point):
+		if pointer_hits(h, point):
 			var a := find_action(h, "ON_CLICK")
 			if not a.is_empty():
 				interact(a, h)
@@ -555,7 +581,7 @@ func click_at(pos: Vector2) -> void:
 		if shown_id != before:
 			for h in current_hits:
 				var a := find_action(h, "ON_CLICK")
-				if not a.is_empty() and hit_rect(h).has_point(point):
+				if not a.is_empty() and pointer_hits(h, point):
 					interact(a, h)
 					return
 		if shown_id == before:
