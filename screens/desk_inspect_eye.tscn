@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/shape_5b825e1d82cd.svg" id="disc"]
+[ext_resource type="SpriteFrames" path="res://art/eye_blink.tres" id="blink"]
+[ext_resource type="Texture2D" path="res://art/shape_62e5421b3482.svg" id="pupil"]
+
+[node name="InspectEye" type="Node2D"]
+
+[node name="Disc" type="Sprite2D" parent="."]
+texture = ExtResource("disc")
+centered = false
+
+[node name="Blink" type="AnimatedSprite2D" parent="."]
+position = Vector2(-12.72724, -12.72724)
+scale = Vector2(0.11442, 0.11442)
+sprite_frames = ExtResource("blink")
+animation = &"inspect"
+autoplay = &"inspect"
+centered = false
+
+[node name="Pupil" type="Sprite2D" parent="."]
+position = Vector2(43.27276, 37.27276)
+texture = ExtResource("pupil")
+centered = false

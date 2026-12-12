@@ -1074,7 +1074,8 @@
       "time": 1.022
      }
     ],
-    "space": "panorama"
+    "space": "panorama",
+    "approach": true
    },
    {
     "r": [
@@ -1092,7 +1093,31 @@
       "time": 1.022
      }
     ],
-    "space": "panorama"
+    "space": "panorama",
+    "approach": true
+   },
+   {
+    "r": [
+     1090,
+     570,
+     460,
+     254
+    ],
+    "space": "panorama",
+    "label": "Desk and laptop",
+    "approach": true,
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "428:44",
+      "time": 0.3
+     }
+    ],
+    "shape": "desk",
+    "hover": [
+     "Panorama/DeskOutline"
+    ]
    }
   ]
  },
@@ -1210,6 +1235,29 @@
      }
     ],
     "space": "panorama"
+   },
+   {
+    "r": [
+     1090,
+     570,
+     460,
+     254
+    ],
+    "space": "panorama",
+    "label": "Desk and laptop",
+    "approach": true,
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "428:44",
+      "time": 0.3
+     }
+    ],
+    "shape": "desk",
+    "hover": [
+     "Panorama/DeskOutline"
+    ]
    }
   ]
  },
@@ -1273,7 +1321,8 @@
       "to": "560:449",
       "time": 1.022
      }
-    ]
+    ],
+    "approach": true
    },
    {
     "r": [
@@ -2235,6 +2284,23 @@
       "time": 0.3
      }
     ]
+   },
+   {
+    "r": [
+     830,
+     942,
+     260,
+     105
+    ],
+    "label": "Group 3",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "572:269",
+      "time": 0.25
+     }
+    ]
    }
   ]
  },
@@ -2531,6 +2597,23 @@
       "time": 0.3
      }
     ]
+   },
+   {
+    "r": [
+     830,
+     942,
+     260,
+     105
+    ],
+    "label": "Group 3",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "572:269",
+      "time": 0.25
+     }
+    ]
    }
   ]
  },
@@ -2716,6 +2799,23 @@
       "type": "NAVIGATE",
       "to": "574:234",
       "time": 0.3
+     }
+    ]
+   },
+   {
+    "r": [
+     830,
+     942,
+     260,
+     105
+    ],
+    "label": "Group 3",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "572:269",
+      "time": 0.25
      }
     ]
    }
@@ -3314,7 +3414,8 @@
       "to": "586:368",
       "time": 1.022
      }
-    ]
+    ],
+    "approach": true
    },
    {
     "r": [
@@ -3473,7 +3574,8 @@
       "time": 1.022
      }
     ],
-    "space": "panorama"
+    "space": "panorama",
+    "approach": true
    },
    {
     "r": [
@@ -3512,7 +3614,31 @@
       "time": 1.022
      }
     ],
-    "space": "panorama"
+    "space": "panorama",
+    "approach": true
+   },
+   {
+    "r": [
+     1090,
+     570,
+     460,
+     254
+    ],
+    "space": "panorama",
+    "label": "Desk and laptop",
+    "approach": true,
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "428:44",
+      "time": 0.3
+     }
+    ],
+    "shape": "desk",
+    "hover": [
+     "Panorama/DeskOutline"
+    ]
    }
   ]
  },
@@ -4020,10 +4146,10 @@
    },
    {
     "r": [
-     2204,
-     227,
-     295,
-     747
+     2186,
+     239,
+     278,
+     737
     ],
     "label": "Rectangle 36",
     "a": [
@@ -4034,7 +4160,8 @@
       "time": 1.022
      }
     ],
-    "space": "panorama"
+    "space": "panorama",
+    "approach": true
    }
   ]
  },
@@ -4082,6 +4209,25 @@
       "time": 1.022
      }
     ]
+   },
+   {
+    "r": [
+     175,
+     260,
+     190,
+     670
+    ],
+    "label": "Bedroom door",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "586:368",
+      "time": 0.25
+     }
+    ],
+    "space": "room_world",
+    "approach": true
    }
   ]
  },
@@ -4127,6 +4273,123 @@
       "type": "NAVIGATE",
       "to": "601:309",
       "time": 1.022
+     }
+    ]
+   },
+   {
+    "r": [
+     175,
+     260,
+     190,
+     670
+    ],
+    "label": "Bedroom door",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "586:368",
+      "time": 0.25
+     }
+    ],
+    "space": "room_world",
+    "approach": true
+   }
+  ]
+ },
+ "428:44": {
+  "scene": "res://screens/desk.tscn",
+  "size": [
+   1920,
+   1080
+  ],
+  "hits": [
+   {
+    "r": [
+     0,
+     0,
+     1920,
+     1080
+    ],
+    "label": "Dismiss dialogue",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "laptop:desktop",
+      "time": 0
+     }
+    ]
+   },
+   {
+    "r": [
+     1432,
+     968,
+     76,
+     76
+    ],
+    "label": "arrow 2",
+    "a": [
+     {
+      "event": "ON_HOVER",
+      "type": "SWAP_STATE",
+      "to": "486:42",
+      "time": 1.022
+     },
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "laptop:desktop",
+      "time": 0
+     }
+    ],
+    "normal": [
+     "arrow_2_5"
+    ],
+    "hover": [
+     "arrow_2_6",
+     "arrow_2_7"
+    ]
+   }
+  ]
+ },
+ "laptop:desktop": {
+  "scene": "res://screens/laptop_desktop.tscn",
+  "size": [
+   1920,
+   1080
+  ],
+  "hits": [
+   {
+    "r": [
+     475,
+     310,
+     330,
+     90
+    ],
+    "label": "Band notes",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "LAPTOP_NOTE",
+      "to": "note"
+     }
+    ]
+   },
+   {
+    "r": [
+     800,
+     940,
+     320,
+     140
+    ],
+    "label": "Group 3",
+    "a": [
+     {
+      "event": "ON_CLICK",
+      "type": "NAVIGATE",
+      "to": "560:449",
+      "time": 0
      }
     ]
    }
