@@ -11,3 +11,13 @@ script = ExtResource("1")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 layer = 8
+
+[node name="RoomFade" type="ColorRect" parent="Interface"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.008, 0.004, 0.02, 1)

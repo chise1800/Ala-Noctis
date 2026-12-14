@@ -3,7 +3,6 @@
 [ext_resource type="Texture2D" path="res://art/rooms_table_8f74ca6.jpg" id="r3"]
 [ext_resource type="Texture2D" path="res://art/shape_5b825e1d82cd.svg" id="r4"]
 [ext_resource type="SpriteFrames" path="res://art/eye_blink.tres" id="r5"]
-[ext_resource type="Texture2D" path="res://art/animationvvvv_artur_1fe418b.webp" id="r6"]
 [ext_resource type="Texture2D" path="res://art/mobile_close_680e921.webp" id="r7"]
 [ext_resource type="Texture2D" path="res://art/ikonka_portreta_nejtral_no_c24d373.webp" id="r8"]
 [ext_resource type="PackedScene" path="res://screens/bedroom_panorama.tscn" id="room"]
@@ -25,14 +24,6 @@ animation = &"inspect"
 autoplay = &"inspect"
 centered = false
 transform = Transform2D(0.11442, 0, 0, 0.11442, 1131, 686)
-
-[node name="animationvvvv_artur_1_6" type="Sprite2D" parent="Panorama"]
-texture = ExtResource("r6")
-centered = false
-region_enabled = true
-region_rect = Rect2(0.162, 0, 354.677, 635.41)
-region_filter_clip_enabled = true
-transform = Transform2D(0.79791, 0, 0, 0.79791, 1238, 323)
 
 [node name="mobile_close_3_7" type="Sprite2D" parent="."]
 texture = ExtResource("r7")
