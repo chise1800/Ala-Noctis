@@ -179,7 +179,7 @@ func check_bedroom() -> void:
 	var outline = view.get_node("DeskOutline")
 	game.move_pointer(view.to_global(Vector2(1370, 610)))
 	var eye := outline.get_node("InspectEye/Blink") as AnimatedSprite2D
-	check(outline.visible and eye.is_visible_in_tree() and eye.is_playing(), "Desk hover did not show the animated eye")
+	check(outline.visible and eye.is_visible_in_tree() and eye.is_playing() != game.reduce_motion, "Desk eye visibility or motion mismatch")
 	game.move_pointer(view.to_global(Vector2(1250, 735)))
 	check(not outline.visible and not eye.is_visible_in_tree(), "Desk indicator persisted in empty space below tabletop")
 	check_actor(&"bedroom")
