@@ -13,14 +13,17 @@ func finish_approach() -> void:
 	var darkened := false
 	var lightened := false
 	var crossed := false
+	var fade_ticks := 0
 	for tick in range(480):
 		if game.pending_action.is_empty() and not game.crossing:
 			if crossed:
+				check(fade_ticks in [76, 77, 78], "Room transition duration changed")
 				check(darkened and lightened, "Incomplete two-sided door fade from " + original)
 				check(not game.get_node("Interface/RoomFade").visible, "Fade did not clear")
 			return
 		game._process(1.0 / 60.0)
 		if game.crossing:
+			fade_ticks += 1
 			var opacity: float = game.get_node("Interface/RoomFade").modulate.a
 			if game.shown_id == original:
 				if opacity > 0.1 and opacity < 0.9: darkened = true
@@ -199,8 +202,29 @@ func check_no_door_input(label: String) -> void:
 	game.use_nearby()
 	check(game.pending_action.is_empty() and game.shown_id == source, "E used " + label)
 
+func check_pull(start: float, finish: float) -> void:
+	var panels: Array = game.current_screen.find_children("kuhnya_sceny_sh_torva_*", "Sprite2D", false, false)
+	check(panels.size() == 2 and panels[0].material == panels[1].material, "Curtain panels out of sync")
+	var cloth := panels[0].material as ShaderMaterial
+	var tween: Tween = game.curtain_tween
+	check(tween != null and tween.is_running(), "Curtain animation was skipped")
+	if not tween: return
+	check(is_equal_approx(cloth.get_shader_parameter("gathered"), start), "Curtain jumped at start")
+	var event := InputEventKey.new()
+	event.keycode = KEY_SPACE
+	event.pressed = true
+	var before: String = game.shown_id
+	game.get_viewport().push_input(event, true)
+	check(game.shown_id == before, "Space interrupted a curtain pull")
+	tween.custom_step(0.38)
+	check(is_equal_approx(cloth.get_shader_parameter("gathered"), (start + finish) / 2.0), "Wrong curtain midpoint")
+	tween.custom_step(0.40)
+	check(is_equal_approx(cloth.get_shader_parameter("gathered"), finish), "Incomplete curtain pull")
+
 func run(owner_game: Node) -> void:
 	game = owner_game
+	if not FileAccess.file_exists("user://settings.cfg"):
+		check(not game.reduce_motion, "Reduced motion must default to Off")
 	check(game.INTRO is VideoStreamTheora, "Opening movie missing in export")
 	check(game.intro != null, "Normal launch skipped intro")
 	var click := InputEventMouseButton.new()
@@ -456,14 +480,19 @@ func run(owner_game: Node) -> void:
 		game.step_back()
 		check_no_door_input("Window")
 	game.day = 1
-	game.go_to("569:241")
-	step("572:390")
-	step("572:247")
-	check(game.sound.effect.stream == preload("res://audio/draw_left.ogg"), "Missing curtain pull")
-	step("572:386", "AFTER_TIMEOUT")
-	check(game.sound.effect.stream == preload("res://audio/draw_right.ogg"), "Missing second curtain pull")
-	step("572:410", "AFTER_TIMEOUT")
-	check(game.curtain_gather == 1.0, "Curtain closed again")
+	for reduced in [false, true]:
+		game.reduce_motion = reduced
+		game.go_to("569:241")
+		step("572:390")
+		step("572:247")
+		check(game.sound.effect.stream == preload("res://audio/draw_left.ogg"), "Missing curtain pull")
+		check_pull(0.0, 0.58)
+		step("572:386", "AFTER_TIMEOUT")
+		check(game.sound.effect.stream == preload("res://audio/draw_right.ogg"), "Missing second curtain pull")
+		check_pull(0.58, 1.0)
+		step("572:410", "AFTER_TIMEOUT")
+		check(game.curtain_gather == 1.0, "Curtain closed again")
+	game.reduce_motion = saved_motion
 	for pair in [["560:449", 1300], ["565:725", 1050], ["572:356", 1270], ["572:251", 650], ["586:418", 1270]]:
 		game.go_to(pair[0])
 		game.arthur.world_x = pair[1]

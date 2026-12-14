@@ -1,5 +1,10 @@
 extends Node2D
 
+const DEFAULT_REDUCED_MOTION := false
+const FADE_OUT := 0.50
+const FADE_HOLD := 0.16
+const FADE_IN := 0.60
+const CURTAIN_PULL := 0.76
 const MENU := "490:147"
 const DAY_ONE := "574:86"
 const DAY_TWO := "584:266"
@@ -26,6 +31,7 @@ var destination := ""
 var fade_elapsed := 0.0
 var atmosphere := ColorRect.new()
 var curtain_gather := 0.0
+var curtain_tween: Tween
 var phone_icon: Sprite2D
 var sound := preload("res://game/soundscape.gd").new()
 var arthur := preload("res://game/arthur.gd").new()
@@ -56,7 +62,7 @@ var declined_medicine := false
 var inspected_desk := false
 var slot_path := "user://progress.json"
 var testing := false
-var reduce_motion := false
+var reduce_motion := DEFAULT_REDUCED_MOTION
 var modal: Control
 var timer_serial := 0
 var scene_cache: Dictionary = {}
@@ -89,7 +95,7 @@ func _ready() -> void:
 		slot_path = "user://verify-%d.json" % OS.get_process_id()
 	var config := ConfigFile.new()
 	if config.load("user://settings.cfg") == OK:
-		reduce_motion = bool(config.get_value("display", "reduce_motion", false))
+		reduce_motion = bool(config.get_value("display", "reduce_motion", DEFAULT_REDUCED_MOTION))
 		if config.has_section_key("display", "fullscreen"):
 			set_fullscreen(bool(config.get_value("display", "fullscreen")))
 	if DisplayServer.get_name() != "headless":
@@ -211,12 +217,10 @@ func begin_crossing(id: String) -> void:
 
 func advance_crossing(delta: float) -> void:
 	var veil := $Interface/RoomFade as ColorRect
-	var fade_out := 0.25 if reduce_motion else 0.50
-	var fade_in := 0.32 if reduce_motion else 0.60
 	fade_elapsed += delta
 	if not destination.is_empty():
-		veil.modulate.a = smoothstep(0.0, fade_out, fade_elapsed)
-		if fade_elapsed < fade_out: return
+		veil.modulate.a = smoothstep(0.0, FADE_OUT, fade_elapsed)
+		if fade_elapsed < FADE_OUT: return
 		# Always render a fully dark frame, even on a slow disk or low frame rate.
 		match destination:
 			"601:309":
@@ -229,9 +233,8 @@ func advance_crossing(delta: float) -> void:
 		destination = ""
 		fade_elapsed = 0.0
 		return
-	var hold := 0.08 if reduce_motion else 0.16
-	veil.modulate.a = 1.0 - smoothstep(hold, hold + fade_in, fade_elapsed)
-	if fade_elapsed >= hold + fade_in:
+	veil.modulate.a = 1.0 - smoothstep(FADE_HOLD, FADE_HOLD + FADE_IN, fade_elapsed)
+	if fade_elapsed >= FADE_HOLD + FADE_IN:
 		veil.hide()
 		crossing = false
 		update_door_hint()
@@ -555,6 +558,7 @@ func prepare_door(id: String) -> void:
 		if hit.label == "Rectangle 35": hit.hover = ["Panorama/DoorFocus"]
 
 func prepare_curtains(id: String) -> void:
+	curtain_tween = null
 	var panels := current_screen.find_children("kuhnya_sceny_sh_torva_*", "Sprite2D", false, false)
 	if panels.is_empty():
 		curtain_gather = 0.0
@@ -569,11 +573,14 @@ func prepare_curtains(id: String) -> void:
 		panel.material = cloth
 	var initial := curtain_gather
 	curtain_gather = target
-	cloth.set_shader_parameter("gathered", target)
-	if id in ["572:247", "572:386"] and not reduce_motion:
+	# Both pulls follow the recorded cloth sounds, including in Reduced motion.
+	if id in ["572:247", "572:386"]:
 		cloth.set_shader_parameter("gathered", initial)
-		var tween := current_screen.create_tween()
-		tween.tween_property(cloth, "shader_parameter/gathered", target, 0.76).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		curtain_tween = current_screen.create_tween()
+		curtain_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		curtain_tween.tween_property(cloth, "shader_parameter/gathered", target, CURTAIN_PULL)
+	else:
+		cloth.set_shader_parameter("gathered", target)
 
 func add_navigation_arrows() -> void:
 	for node in current_screen.get_children():
@@ -906,6 +913,7 @@ func close_phone() -> void:
 	sound.set_overlay(phone_id, modal != null)
 
 func open_panel(kind: String) -> void:
+	if curtain_tween and curtain_tween.is_running(): curtain_tween.pause()
 	timer_serial += 1
 	if modal:
 		modal.queue_free()
@@ -916,6 +924,7 @@ func open_panel(kind: String) -> void:
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func close_panel() -> void:
+	if curtain_tween and curtain_tween.is_valid(): curtain_tween.play()
 	if modal:
 		$Interface.remove_child(modal)
 		modal.queue_free()
@@ -975,7 +984,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_SPACE and not phone_screen and advance_dialogue():
 			get_viewport().set_input_as_handled()
 		elif not phone_screen and event.keycode in [KEY_ENTER, KEY_SPACE] and flow[shown_id].has("timer"):
-			dispatch(flow[shown_id].timer, {})
+			# Skip the wait between pulls, never jump the cloth to its end position.
+			if not curtain_tween or not curtain_tween.is_running():
+				dispatch(flow[shown_id].timer, {})
 
 
 func advance_dialogue() -> bool:
