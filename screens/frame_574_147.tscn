@@ -41,7 +41,7 @@ transform = Transform2D(0, -0.152, 0.152, 0, 1432, 1044)
 
 [node name="tin_this_emptiness_there_is_no_movemen_6" type="Node2D" parent="."]
 script = ExtResource("r4")
-text = "TIn this emptiness there is no movement, no life - only cold, which seems to seep through the old frame."
+text = "In this emptiness there is no movement, no life - only cold, which seems to seep through the old frame."
 design_text = "TIn this emptiness there is no movement, no life - only cold, which seems to seep through the old frame."
 font = ExtResource("r5")
 ink = Color(1, 1, 1, 1)

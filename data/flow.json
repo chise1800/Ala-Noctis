@@ -670,8 +670,8 @@
       "event": "AFTER_TIMEOUT",
       "type": "NAVIGATE",
       "to": "574:88",
-      "time": 1.667,
-      "delay": 0.800000011920929
+      "time": 0.48,
+      "delay": 1.8
      }
     ]
    }
@@ -680,8 +680,8 @@
    "event": "AFTER_TIMEOUT",
    "type": "NAVIGATE",
    "to": "574:88",
-   "time": 1.667,
-   "delay": 0.800000011920929
+   "time": 0.48,
+   "delay": 1.8
   }
  },
  "421:10": {
@@ -828,8 +828,8 @@
       "event": "AFTER_TIMEOUT",
       "type": "NAVIGATE",
       "to": "560:449",
-      "time": 1.667,
-      "delay": 0.8
+      "time": 0.45,
+      "delay": 3.05
      }
     ]
    }
@@ -838,8 +838,8 @@
    "event": "AFTER_TIMEOUT",
    "type": "NAVIGATE",
    "to": "560:449",
-   "time": 1.667,
-   "delay": 0.8
+   "time": 0.45,
+   "delay": 3.05
   }
  },
  "472:12": {
@@ -2686,8 +2686,8 @@
       "event": "AFTER_TIMEOUT",
       "type": "NAVIGATE",
       "to": "572:386",
-      "time": 1.022,
-      "delay": 0.8
+      "time": 0.0,
+      "delay": 1.21
      }
     ]
    }
@@ -2696,8 +2696,8 @@
    "event": "AFTER_TIMEOUT",
    "type": "NAVIGATE",
    "to": "572:386",
-   "time": 1.022,
-   "delay": 0.8
+   "time": 0.0,
+   "delay": 1.21
   }
  },
  "574:147": {
@@ -2849,8 +2849,8 @@
       "event": "AFTER_TIMEOUT",
       "type": "NAVIGATE",
       "to": "572:410",
-      "time": 1.022,
-      "delay": 0.8
+      "time": 0.0,
+      "delay": 1.37
      }
     ]
    }
@@ -2859,8 +2859,8 @@
    "event": "AFTER_TIMEOUT",
    "type": "NAVIGATE",
    "to": "572:410",
-   "time": 1.022,
-   "delay": 0.8
+   "time": 0.0,
+   "delay": 1.37
   }
  },
  "574:217": {
@@ -3214,8 +3214,8 @@
       "event": "AFTER_TIMEOUT",
       "type": "NAVIGATE",
       "to": "584:268",
-      "time": 1.667,
-      "delay": 0.800000011920929
+      "time": 0.32,
+      "delay": 0.74
      }
     ]
    }
@@ -3224,8 +3224,8 @@
    "event": "AFTER_TIMEOUT",
    "type": "NAVIGATE",
    "to": "584:268",
-   "time": 1.667,
-   "delay": 0.800000011920929
+   "time": 0.32,
+   "delay": 0.74
   }
  },
  "572:425": {
@@ -3280,8 +3280,8 @@
       "event": "AFTER_TIMEOUT",
       "type": "NAVIGATE",
       "to": "586:334",
-      "time": 1.667,
-      "delay": 0.8
+      "time": 0.5,
+      "delay": 1.75
      }
     ]
    }
@@ -3290,8 +3290,8 @@
    "event": "AFTER_TIMEOUT",
    "type": "NAVIGATE",
    "to": "586:334",
-   "time": 1.667,
-   "delay": 0.8
+   "time": 0.5,
+   "delay": 1.75
   }
  },
  "586:334": {
@@ -3961,8 +3961,8 @@
       "event": "AFTER_TIMEOUT",
       "type": "NAVIGATE",
       "to": "601:266",
-      "time": 2.3,
-      "delay": 0.8
+      "time": 0.3,
+      "delay": 1.47
      }
     ]
    },
@@ -3992,8 +3992,8 @@
    "event": "AFTER_TIMEOUT",
    "type": "NAVIGATE",
    "to": "601:266",
-   "time": 2.3,
-   "delay": 0.8
+   "time": 0.3,
+   "delay": 1.47
   }
  },
  "601:266": {

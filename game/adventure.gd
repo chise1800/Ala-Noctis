@@ -17,6 +17,10 @@ const TitleMenu := preload("res://game/title_menu.gd")
 const ARROW := preload("res://art/navigation_arrow.png")
 const OPEN_PHONE := preload("res://art/phone_open_hud.png")
 const CLOSED_PHONE := preload("res://art/mobile_close_680e921.webp")
+const INTRO := preload("res://cinematics/nightmare.ogv")
+const OPEN_ROOM := preload("res://art/image_26ca444.webp")
+var intro: VideoStreamPlayer
+var atmosphere := ColorRect.new()
 var curtain_gather := 0.0
 var phone_icon: Sprite2D
 var sound := preload("res://game/soundscape.gd").new()
@@ -66,6 +70,15 @@ func _ready() -> void:
 	add_child(sound)
 	arthur.name = "Arthur"
 	add_child(arthur)
+	arthur.frame_changed.connect(_on_stride)
+	atmosphere.name = "Atmosphere"
+	atmosphere.size = Vector2(1920, 1080)
+	atmosphere.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	atmosphere.material = ShaderMaterial.new()
+	atmosphere.material.shader = preload("res://art/nightmare.gdshader")
+	add_child(atmosphere)
+	move_child(atmosphere, $Phone.get_index())
+	atmosphere.hide()
 	flow = JSON.parse_string(FileAccess.get_file_as_string("res://data/flow.json"))
 	testing = "--verify" in OS.get_cmdline_user_args()
 	if testing:
@@ -80,10 +93,43 @@ func _ready() -> void:
 			Input.set_custom_mouse_cursor(preload("res://art/inspect_cursor.png"), shape, Vector2(2, 3))
 	if "--flow=1" in OS.get_cmdline_user_args() and not testing:
 		go_to("421:10")
+	elif not testing and not reduce_motion and "--skip-intro" not in OS.get_cmdline_user_args():
+		play_intro()
 	else:
 		go_to(MENU)
 	if testing:
 		call_deferred("_run_verification")
+
+func play_intro() -> void:
+	intro = VideoStreamPlayer.new()
+	intro.stream = INTRO
+	intro.expand = true
+	intro.size = Vector2(1920, 1080)
+	intro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	intro.volume_db = -4
+	$Interface.add_child(intro)
+	intro.finished.connect(end_intro)
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	intro.play()
+	# Some Theora decoders hold the last black frame after the 14.68 s soundtrack.
+	var watchdog := Timer.new()
+	watchdog.one_shot = true
+	intro.add_child(watchdog)
+	watchdog.timeout.connect(end_intro)
+	watchdog.start(14.8)
+	if not intro.is_playing(): end_intro()
+
+func end_intro() -> void:
+	if not intro: return
+	intro.stop()
+	intro.queue_free()
+	intro = null
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	go_to(MENU)
+
+func _on_stride() -> void:
+	if not modal and not phone_screen and arthur.backdrop and arthur.animation in [&"walk_left", &"walk_right"] and arthur.frame in [0, 6]:
+		sound.footfall()
 
 func _run_verification() -> void:
 	var checks = load("res://game/verify.gd").new()
@@ -106,6 +152,7 @@ func _clear_layer(parent: Node) -> void:
 		child.queue_free()
 
 func _process(delta: float) -> void:
+	if intro: return
 	var blocked := modal != null or phone_screen != null
 	var manual := false
 	var direction := 0.0
@@ -119,7 +166,7 @@ func _process(delta: float) -> void:
 	arthur.advance(delta, blocked)
 	if not blocked and arthur.room == &"bedroom" and not is_equal_approx(previous_offset, arthur.camera_offset) and last_pointer.x >= 0 and pending_action.is_empty():
 		for hit in current_hits:
-			if hit.get("shape") == "desk" and (highlighted == hit or pointer_hits(hit, last_pointer)):
+			if hit.has("hover") and hit.get("space") == "panorama" and (highlighted == hit or pointer_hits(hit, last_pointer)):
 				move_pointer(last_pointer)
 				break
 	if manual:
@@ -158,7 +205,7 @@ func update_door_hint() -> void:
 	door_hint.visible = not hit.is_empty() and find_action(hit, "ON_CLICK").get("to", "") != "428:44" and pending_action.is_empty()
 	if door_hint.visible:
 		var rect := hit_rect(hit)
-		door_hint.position = Vector2(clampf(rect.get_center().x - door_hint.size.x / 2, 10, 1910 - door_hint.size.x), rect.position.y + 60)
+		door_hint.position = Vector2(clampf(rect.get_center().x - door_hint.size.x / 2, 10, 1910 - door_hint.size.x), maxf(10.0, rect.position.y - 30.0))
 
 func use_nearby() -> void:
 	if shown_id == "596:209":
@@ -183,6 +230,9 @@ func step_back() -> void:
 		arthur.target_x = arthur.world_x
 
 func return_from_inspection() -> bool:
+	if shown_id in [FOUND_BEER, FOUND_KEY]:
+		go_to("586:345" if day == 2 else "572:269")
+		return true
 	if shown_id == "428:44":
 		go_to("laptop:desktop")
 		return true
@@ -206,8 +256,12 @@ func interact(action: Dictionary, hit: Dictionary) -> void:
 	var bounds: Rect2 = arthur.backdrop.global_transform.affine_inverse() * hit_rect(hit)
 	bounds.position += arthur.camera_origin()
 	# A tabletop is inspected from the same horizontal position on the floor.
-	if action.to in ["428:44", "569:241", "586:357"]:
+	if action.to in ["428:44", "569:241", "586:357", "569:219", REFRIGERATOR_TWO, "569:221", "472:12"]:
 		bounds.position.y = arthur.FEET_Y - 100
+		# Approach the working area of wide furniture before switching to a close-up.
+		if action.to in ["569:221", "472:12"]:
+			bounds.position.x = bounds.get_center().x - 90
+			bounds.size.x = 180
 	contact_zone = bounds
 	pending_action = action
 	arthur.target_x = arthur.floor_x(bounds.get_center().x)
@@ -299,6 +353,7 @@ func continue_game() -> void:
 func _show_screen(id: String, seconds: float) -> void:
 	clear_highlight()
 	timer_serial += 1
+	var previous := shown_id
 	var old := current_screen
 	current_screen = make_scene(id)
 	if current_screen == null:
@@ -311,15 +366,24 @@ func _show_screen(id: String, seconds: float) -> void:
 	arthur.enter_screen(current_screen, self)
 	shown_id = id
 	current_hits = flow[id].hits.duplicate(true)
-	if id == "596:178" and day == 1:
+	for hit in current_hits:
+		if find_action(hit, "ON_CLICK").get("to") in ["569:219", REFRIGERATOR_TWO, "569:221", "472:12"]:
+			hit.approach = true
+	# The first refusal gives way to the recorded locked-door exchange after the pills.
+	if id == "596:178" and day == 1 and not took_medicine:
 		current_screen.get_node("you_tried_to_open_the_door_handle_but__8").text = "Not now."
 		for hit in current_hits:
 			var next := find_action(hit, "ON_CLICK", "NAVIGATE")
 			if next.get("to") == "596:193": next.to = BEDROOM
 	prepare_curtains(id)
+	if id in ["472:12", "472:13", "472:14", "483:8", "486:69", "478:15", "486:27", "486:57", "478:5", "478:6"]:
+		add_drawer_hud()
+	var fading := prepare_mood(id, previous)
+	prepare_door(id)
+	sound.scene_changed(previous, id, day, took_medicine)
 	if arthur.room == &"kitchen":
 		var source := "586:345" if day == 2 else "572:269"
-		if not current_hits.any(func(h: Dictionary) -> bool: return h.get("approach", false)):
+		if not current_hits.any(func(h: Dictionary) -> bool: return find_action(h, "ON_CLICK").get("to") in [BEDROOM, "586:368"]):
 			for h in flow[source].hits:
 				if h.get("approach", false):
 					var door: Dictionary = h.duplicate(true)
@@ -337,7 +401,7 @@ func _show_screen(id: String, seconds: float) -> void:
 			break
 	update_door_hint()
 	add_navigation_arrows()
-	sound.select(shown_id, phone_id, modal != null)
+	sound.set_overlay(phone_id, modal != null)
 	if id == MENU and not read_progress().is_empty():
 		current_screen.add_continue(current_hits)
 	if id == "421:10":
@@ -349,15 +413,99 @@ func _show_screen(id: String, seconds: float) -> void:
 		for sprite in current_screen.find_children("*", "AnimatedSprite2D", true, false):
 			if sprite != arthur:
 				(sprite as AnimatedSprite2D).stop()
-	if id == REFRIGERATOR_TWO and not (has_key or door_open):
-		current_hits.append(_action_area(Rect2(910, 590, 500, 360), FOUND_KEY, "Living room key"))
+	if id == REFRIGERATOR_TWO:
+		var shelves := current_screen.get_node("kuhnya_sceny_1_1") as Sprite2D
+		if not (has_key or door_open):
+			shelves.texture = preload("res://art/kuhnya_scen_devr_6c8c71d.jpg")
+			current_hits.append(_action_area(Rect2(960, 722, 376, 198), FOUND_KEY, "Living room key"))
+		elif has_beer:
+			shelves.texture = preload("res://art/kuhnya_sceny_pivo_4dfc6f7.jpg")
+		else:
+			shelves.texture = preload("res://art/kuhnya_scen_klyuch_6f02d18.jpg")
+			current_hits.append(_action_area(Rect2(577, 540, 224, 364), FOUND_BEER, "Can of beer"))
 	if old != null and is_instance_valid(old):
-		if testing or reduce_motion or seconds <= 0 or id in ["572:247", "572:386", "572:410"]:
+		if testing or reduce_motion or seconds <= 0 or id in ["572:247", "572:386", "572:410"] or fading:
 			$Stage.remove_child(old)
 			old.queue_free()
 		else:
 			_animate_change(old, current_screen, seconds)
 	_schedule_timer(id)
+
+func add_drawer_hud() -> void:
+	var bedroom := make_scene(BEDROOM)
+	for path in ["ikonka_portreta_nejtral_no_3_3", "mobile_close_3_2"]:
+		var icon := bedroom.get_node(path)
+		current_screen.add_child(icon.duplicate())
+	bedroom.free()
+	for hit in flow[BEDROOM].hits:
+		if not find_action(hit, "ON_CLICK", "OVERLAY").is_empty():
+			current_hits.append(hit.duplicate(true))
+			break
+
+func prepare_mood(id: String, previous: String) -> bool:
+	if day == 2:
+		var night := current_screen.find_child("rectangle_34_*", false, false) as Polygon2D
+		if not night and id in ["596:178", "596:193", FOUND_KEY, FOUND_BEER]:
+			night = Polygon2D.new()
+			night.polygon = PackedVector2Array([Vector2.ZERO, Vector2(1920, 0), Vector2(1920, 1080), Vector2(0, 1080)])
+			current_screen.add_child(night)
+			current_screen.move_child(night, 2)
+		if night:
+			night.color = Color(0.035, 0.01, 0.092, 0.54)
+			var mobile := current_screen.find_child("mobile_close_*", false, false)
+			if mobile and mobile.get_index() < night.get_index():
+				current_screen.move_child(night, mobile.get_index())
+
+	var smoke := id in ["574:182", "574:194", "574:202"]
+	var dark := day == 1 and not took_medicine and id not in [MENU, DAY_ONE, "574:88", "574:159"]
+	atmosphere.visible = dark or smoke
+	if atmosphere.visible:
+		var shader := atmosphere.material as ShaderMaterial
+		shader.set_shader_parameter("density", 0.11 if smoke else 0.065)
+		shader.set_shader_parameter("shade", 0.10 if smoke else 0.27)
+		shader.set_shader_parameter("flicker", 0.0 if reduce_motion else 1.0)
+	if reduce_motion or testing: return false
+	if id in ["574:88", "584:268"]:
+		var title := current_screen.get_child(1) as Node2D
+		var timing := float(flow[id].timer.delay)
+		title.create_tween().tween_property(title, "modulate:a", 0.0, 0.55).set_delay(timing - 0.55)
+	# Fade through black on thresholds and when Arthur looks up from the drawer.
+	var returning := previous in ["572:269", "572:265", "586:345", "586:334", "601:309", "601:320", "478:5"] and id in [BEDROOM, "586:368"]
+	var leaving := previous in [BEDROOM, "586:368", "601:292"] and id in ["572:269", "586:345", "601:309"]
+	if returning or leaving:
+		var veil := ColorRect.new()
+		veil.color = Color("#020109")
+		veil.size = atmosphere.size
+		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		current_screen.add_child(veil)
+		var fade := veil.create_tween()
+		fade.tween_property(veil, "modulate:a", 0.0, 0.45).set_delay(0.14)
+		fade.tween_callback(veil.queue_free)
+		return true
+	return false
+
+func prepare_door(id: String) -> void:
+	if arthur.room != &"bedroom": return
+	var room := arthur.backdrop
+	if door_open and id in ["586:368", "601:292"]:
+		room.texture = OPEN_ROOM
+		return
+	if id not in [BEDROOM, "586:368", "596:178", "596:193"]: return
+	var focus := Sprite2D.new()
+	focus.name = "DoorFocus"
+	focus.texture = preload("res://art/door_focus.png")
+	focus.centered = false
+	focus.scale.x = -1
+	focus.position.x = 2626
+	room.add_child(focus)
+	room.move_child(focus, 0)
+	var eye := preload("res://screens/desk_inspect_eye.tscn").instantiate() as Node2D
+	eye.position = Vector2(304, 421)
+	eye.scale.x = -1
+	focus.add_child(eye)
+	focus.visible = id in ["596:178", "596:193"]
+	for hit in current_hits:
+		if hit.label == "Rectangle 35": hit.hover = ["Panorama/DoorFocus"]
 
 func prepare_curtains(id: String) -> void:
 	var panels := current_screen.find_children("kuhnya_sceny_sh_torva_*", "Sprite2D", false, false)
@@ -624,7 +772,7 @@ func dispatch(a: Dictionary, h: Dictionary) -> void:
 						id = "596:178"
 					elif id == "560:449" and day == 2:
 						id = "586:368"
-					elif id == "569:231" and day == 2 and shown_id == FOUND_KEY:
+					elif day == 2 and shown_id in [FOUND_KEY, FOUND_BEER] and id in ["569:231", "569:229"]:
 						id = REFRIGERATOR_TWO
 					elif id == FOUND_KEY and (has_key or door_open):
 						id = "569:231" if day == 1 else REFRIGERATOR_TWO
@@ -641,6 +789,14 @@ func open_phone(id: String, animate: bool, duration: float = 0.0) -> void:
 	$Phone.add_child(phone_screen)
 	phone_screen.position = phone_origin
 	phone_hits = flow[id].hits
+	if id in [PHONE_ONE, PHONE_TWO]:
+		for y in [420, 506, 591]:
+			var rule := Line2D.new()
+			rule.default_color = Color(0.16, 0.34, 0.29, 0.7)
+			rule.width = 2.0
+			rule.antialiased = true
+			rule.points = PackedVector2Array([Vector2(149, y), Vector2(300, y + 1), Vector2(454, y)])
+			phone_screen.add_child(rule)
 	phone_icon = null
 	for child in current_screen.get_children():
 		if child is Sprite2D and child.texture == CLOSED_PHONE:
@@ -651,7 +807,7 @@ func open_phone(id: String, animate: bool, duration: float = 0.0) -> void:
 			phone_icon.global_transform = child.global_transform
 			child.hide()
 			break
-	sound.select(shown_id, phone_id, modal != null)
+	sound.set_overlay(phone_id, modal != null)
 	if id == "560:678":
 		if inspected_desk: phone_screen.get_node("look_around_the_room_6").text = "Desk inspected"
 		if took_medicine: phone_screen.get_node("take_antidepressants_7").text = "Medicine taken"
@@ -700,7 +856,7 @@ func close_phone() -> void:
 	phone_screen = null
 	phone_id = ""
 	phone_hits = []
-	sound.select(shown_id, phone_id, modal != null)
+	sound.set_overlay(phone_id, modal != null)
 
 func open_panel(kind: String) -> void:
 	timer_serial += 1
@@ -709,7 +865,7 @@ func open_panel(kind: String) -> void:
 	modal = UI.new()
 	$Interface.add_child(modal)
 	modal.setup(self, kind)
-	sound.select(shown_id, phone_id, true)
+	sound.set_overlay(phone_id, true)
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func close_panel() -> void:
@@ -717,7 +873,7 @@ func close_panel() -> void:
 		$Interface.remove_child(modal)
 		modal.queue_free()
 		modal = null
-	sound.stream_paused = false
+	sound.set_overlay(phone_id, false)
 	_schedule_timer(shown_id)
 
 func set_fullscreen(enabled: bool) -> void:
@@ -740,6 +896,12 @@ func save_settings(fullscreen: bool) -> void:
 	config.save("user://settings.cfg")
 
 func _unhandled_input(event: InputEvent) -> void:
+	if intro:
+		var skip: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_SPACE, KEY_ESCAPE]
+		if skip or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+			end_intro()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		if modal:
 			close_panel()

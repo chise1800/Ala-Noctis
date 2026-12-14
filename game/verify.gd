@@ -109,7 +109,7 @@ func check_keyboard_walk() -> void:
 func check_walk() -> void:
 	var actor = game.arthur
 	var start: float = actor.world_x
-	game.click_at(game.arthur.backdrop.to_global(Vector2(1840, 930)))
+	game.click_at(game.arthur.backdrop.to_global(Vector2(1650, 930)))
 	actor.advance(0.1, false)
 	check(actor.world_x > start and actor.animation == &"walk_right", "Floor click did not start right walk")
 	var previous: float = actor.world_x
@@ -178,6 +178,17 @@ func check_bedroom() -> void:
 
 func run(owner_game: Node) -> void:
 	game = owner_game
+	check(game.INTRO is VideoStreamTheora, "Opening movie missing in export")
+	game.sound.stop()
+	game.play_intro()
+	await game.get_tree().create_timer(0.18).timeout
+	check(game.intro != null and game.intro.is_playing(), "Opening movie failed to start")
+	var skip := InputEventKey.new()
+	skip.keycode = KEY_SPACE
+	skip.pressed = true
+	game.get_viewport().push_input(skip, true)
+	check(game.intro == null and game.shown_id == game.MENU, "Intro skip failed")
+	game.sound.play()
 	for id in game.flow:
 		var screen: Node2D = game.make_scene(id)
 		check(screen != null and screen.get_child_count() > 0, "Empty screen " + id)
@@ -211,10 +222,12 @@ func run(owner_game: Node) -> void:
 	step(game.DAY_ONE)
 	step("574:88", "AFTER_TIMEOUT")
 	step(game.BEDROOM, "AFTER_TIMEOUT")
+	check(game.atmosphere.visible and game.sound.cue == "unease", "Missing first-day room treatment")
 	check_bedroom()
 	check_keyboard_walk()
 	check_walk()
 	await check_walk_frames()
+	check(game.sound.foot.stream in game.sound.STEPS, "No footfalls triggered by walking")
 	await check_idle()
 	step("428:44")
 	game.click_at(Vector2(950, 850))
@@ -249,6 +262,7 @@ func run(owner_game: Node) -> void:
 	check(game.phone_icon != null and game.phone_icon.texture == game.OPEN_PHONE, "Open phone HUD missing")
 	check_tab()
 	step("560:642")
+	check(game.sound.cue == "unease" and game.sound.pulse.playing, "Phone replaced room sound")
 	step(game.PHONE_ONE)
 	step("560:524")
 	step(game.PHONE_ONE)
@@ -270,10 +284,16 @@ func run(owner_game: Node) -> void:
 	game.go_to("483:8")
 	step("478:15")
 	check(game.took_medicine, "Medicine choice was lost")
+	check(not game.atmosphere.visible and game.sound.cue == "relief", "Medicine did not change mood")
+	check(game.current_screen.has_node("mobile_close_3_2"), "Drawer phone missing")
 	game.go_to("565:725")
 	activate("472:12")
 	check(game.shown_id == "478:5", "The medicine reappeared in the nightstand")
 	game.go_to(game.BEDROOM)
+	step("596:178")
+	check(game.sound.effect.stream == preload("res://audio/handle.ogg"), "Door rattle missing")
+	step("596:193")
+	step(game.BEDROOM)
 	game.arthur.world_x = 410
 	game.arthur.target_x = 410
 	game._process(0)
@@ -295,8 +315,10 @@ func run(owner_game: Node) -> void:
 	step("572:356", "ON_HOVER")
 	step("569:219")
 	step("569:237")
+	check(game.sound.effect.stream == preload("res://audio/fridge_open.ogg"), "Fridge opening sound missing")
 	step(game.FOUND_KEY)
 	check(game.has_key, "Key pickup failed")
+	check(game.sound.effect.stream == preload("res://audio/pickup.ogg"), "Item sound missing")
 	step("572:269")
 	check(game.has_key and game.read_progress().key, "Leaving the fridge lost the key")
 	step("572:356", "ON_HOVER")
@@ -313,13 +335,14 @@ func run(owner_game: Node) -> void:
 	step("569:225", "ON_HOVER")
 	step("574:123")
 	step("574:159")
+	check(game.sound.effect.stream == preload("res://audio/lighter.ogg"), "Missing lighter")
 	step("574:182")
 	step("574:194")
 	step("574:202")
 	step(game.DAY_TWO)
 	step("584:268", "AFTER_TIMEOUT")
 	step("586:334", "AFTER_TIMEOUT")
-	check(game.day == 2, "Second day failed")
+	check(game.day == 2 and game.sound.cue == "night", "Second day failed")
 	step("586:345", "MOUSE_ENTER")
 	step("586:368")
 	check_bedroom()
@@ -335,15 +358,18 @@ func run(owner_game: Node) -> void:
 	game.use_nearby()
 	check(game.shown_id == game.USE_KEY, "E failed to confirm the unlock")
 	check(game.door_open and not game.has_key, "Key was not consumed")
+	check(game.sound.effect.stream == preload("res://audio/bolt.ogg"), "Missing key turn")
 	step("601:266", "AFTER_TIMEOUT")
 	game.use_nearby()
 	game.use_nearby()
 	game.use_nearby()
 	finish_approach()
+	check(game.sound.effect.stream == preload("res://audio/hinge.ogg"), "Missing door creak")
 	check(game.shown_id == "601:309" and game.door_hint.visible, "Keyboard entry or exit hint missing")
 	game.use_nearby()
 	finish_approach()
 	check(game.shown_id == "586:368", "Living room keyboard exit failed")
+	check(game.arthur.backdrop.texture == game.OPEN_ROOM, "Unlocked door reverted to closed")
 	game.go_to("601:309")
 	check_actor(&"living_room")
 	var left_x: float = game.arthur.global_position.x
@@ -378,6 +404,9 @@ func run(owner_game: Node) -> void:
 	check(game.get_node("Stage").modulate == Color.WHITE, "Room remained dim after phone closed")
 	activate("569:231")
 	check(game.shown_id == game.REFRIGERATOR_TWO and game.has_key, "Second-day key recovery failed")
+	step(game.FOUND_BEER)
+	game.step_back()
+	check(game.shown_id == "586:345" and game.has_beer, "Night pickup exit lost the item")
 	game.go_to("601:309")
 	step("586:368")
 	step("586:345")
@@ -392,6 +421,15 @@ func run(owner_game: Node) -> void:
 		game.use_nearby()
 		finish_approach()
 		check(game.shown_id == ("569:241" if current_day == 1 else "586:357"), "Window key failed")
+	game.day = 1
+	game.go_to("569:241")
+	step("572:390")
+	step("572:247")
+	check(game.sound.effect.stream == preload("res://audio/draw_left.ogg"), "Missing curtain pull")
+	step("572:386", "AFTER_TIMEOUT")
+	check(game.sound.effect.stream == preload("res://audio/draw_right.ogg"), "Missing second curtain pull")
+	step("572:410", "AFTER_TIMEOUT")
+	check(game.curtain_gather == 1.0, "Curtain closed again")
 	game.go_to("421:10")
 	step("472:101")
 	step("472:49")
@@ -399,8 +437,7 @@ func run(owner_game: Node) -> void:
 	step("472:49")
 	game.go_to(game.MENU)
 	await game.get_tree().process_frame
-	game.sound.stop()
-	game.sound.stream = null
+	game.sound.silence()
 	await game.get_tree().create_timer(0.5).timeout
 	DirAccess.remove_absolute(game.slot_path)
 	if failed.is_empty(): print("ALA_NOCTIS_VERIFY_OK screens=", game.flow.size())

@@ -36,7 +36,7 @@ func reset_walk() -> void:
 func enter_screen(screen: Node2D, parking: Node2D) -> void:
 	var next_room: StringName = &"bedroom"
 	var next := screen.get_node_or_null("Panorama") as Sprite2D
-	var start_x := 1380.0
+	var start_x := 640.0
 	if next == null:
 		next_room = &"kitchen"
 		next = screen.get_node_or_null("rooms_kuhnya_1_1") as Sprite2D
