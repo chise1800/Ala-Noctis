@@ -9,9 +9,25 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func finish_approach() -> void:
+	var original: String = game.shown_id
+	var darkened := false
+	var lightened := false
+	var crossed := false
 	for tick in range(480):
-		if game.pending_action.is_empty(): return
+		if game.pending_action.is_empty() and not game.crossing:
+			if crossed:
+				check(darkened and lightened, "Incomplete two-sided door fade from " + original)
+				check(not game.get_node("Interface/RoomFade").visible, "Fade did not clear")
+			return
 		game._process(1.0 / 60.0)
+		if game.crossing:
+			var opacity: float = game.get_node("Interface/RoomFade").modulate.a
+			if game.shown_id == original:
+				if opacity > 0.1 and opacity < 0.9: darkened = true
+			else:
+				if not crossed: check(opacity == 1.0, "Visible room swap")
+				crossed = true
+				if opacity > 0.1 and opacity < 0.9: lightened = true
 	check(false, "Arthur could not reach the interaction")
 
 func activate(target: String, event: String = "ON_CLICK") -> bool:
@@ -176,11 +192,21 @@ func check_bedroom() -> void:
 		check(game.current_screen == screen, "Bedroom camera changed at the edge")
 	check_tab()
 
+func check_no_door_input(label: String) -> void:
+	var source: String = game.shown_id
+	game.update_door_hint()
+	check(not game.door_hint.visible, "Door hint over " + label)
+	game.use_nearby()
+	check(game.pending_action.is_empty() and game.shown_id == source, "E used " + label)
+
 func run(owner_game: Node) -> void:
 	game = owner_game
 	check(game.INTRO is VideoStreamTheora, "Opening movie missing in export")
-	game.sound.stop()
-	game.play_intro()
+	check(game.intro != null, "Normal launch skipped intro")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	game.get_viewport().push_input(click, true)
 	await game.get_tree().create_timer(0.18).timeout
 	check(game.intro != null and game.intro.is_playing(), "Opening movie failed to start")
 	var skip := InputEventKey.new()
@@ -188,7 +214,7 @@ func run(owner_game: Node) -> void:
 	skip.pressed = true
 	game.get_viewport().push_input(skip, true)
 	check(game.intro == null and game.shown_id == game.MENU, "Intro skip failed")
-	game.sound.play()
+	check(game.sound.playing and not game.sound.stream_paused, "Menu music missing after intro")
 	for id in game.flow:
 		var screen: Node2D = game.make_scene(id)
 		check(screen != null and screen.get_child_count() > 0, "Empty screen " + id)
@@ -217,7 +243,15 @@ func run(owner_game: Node) -> void:
 	check_tab()
 	game.modal.choices.get_child(0).grab_focus()
 	check_tab()
-	game.close_panel()
+	var saved_motion: bool = game.reduce_motion
+	game.reduce_motion = true
+	var replay := game.modal.choices.get_child(2) as Button
+	check(replay.text == "Replay intro", "No replay button")
+	replay.pressed.emit()
+	check(game.intro != null and game.sound.stream_paused, "Replay failed or menu music overlapped")
+	game.end_intro()
+	check(not game.modal and not game.sound.stream_paused, "Replay did not restore menu")
+	game.reduce_motion = saved_motion
 	game.move_pointer(Vector2(320, 500))
 	step(game.DAY_ONE)
 	step("574:88", "AFTER_TIMEOUT")
@@ -370,7 +404,9 @@ func run(owner_game: Node) -> void:
 	finish_approach()
 	check(game.shown_id == "586:368", "Living room keyboard exit failed")
 	check(game.arthur.backdrop.texture == game.OPEN_ROOM, "Unlocked door reverted to closed")
-	game.go_to("601:309")
+	game.use_nearby()
+	finish_approach()
+	check(game.shown_id == "601:309", "Open door required two presses to re-enter")
 	check_actor(&"living_room")
 	var left_x: float = game.arthur.global_position.x
 	step("601:320", "MOUSE_ENTER")
@@ -418,9 +454,7 @@ func run(owner_game: Node) -> void:
 		finish_approach()
 		check(game.shown_id == ("569:241" if current_day == 1 else "586:357"), "Window click failed")
 		game.step_back()
-		game.use_nearby()
-		finish_approach()
-		check(game.shown_id == ("569:241" if current_day == 1 else "586:357"), "Window key failed")
+		check_no_door_input("Window")
 	game.day = 1
 	game.go_to("569:241")
 	step("572:390")
@@ -430,6 +464,17 @@ func run(owner_game: Node) -> void:
 	check(game.sound.effect.stream == preload("res://audio/draw_right.ogg"), "Missing second curtain pull")
 	step("572:410", "AFTER_TIMEOUT")
 	check(game.curtain_gather == 1.0, "Curtain closed again")
+	for pair in [["560:449", 1300], ["565:725", 1050], ["572:356", 1270], ["572:251", 650], ["586:418", 1270]]:
+		game.go_to(pair[0])
+		game.arthur.world_x = pair[1]
+		game.arthur.target_x = pair[1]
+		game.arthur.place_on_floor()
+		check_no_door_input(pair[0])
+	game.reduce_motion = true
+	game.go_to("586:368")
+	step("586:345")
+	step("586:368")
+	game.reduce_motion = saved_motion
 	game.go_to("421:10")
 	step("472:101")
 	step("472:49")

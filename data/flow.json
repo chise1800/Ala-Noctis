@@ -1075,7 +1075,8 @@
      }
     ],
     "space": "panorama",
-    "approach": true
+    "approach": true,
+    "door": true
    },
    {
     "r": [
@@ -1094,7 +1095,8 @@
      }
     ],
     "space": "panorama",
-    "approach": true
+    "approach": true,
+    "door": true
    },
    {
     "r": [
@@ -1322,7 +1324,8 @@
       "time": 1.022
      }
     ],
-    "approach": true
+    "approach": true,
+    "door": true
    },
    {
     "r": [
@@ -3415,7 +3418,8 @@
       "time": 1.022
      }
     ],
-    "approach": true
+    "approach": true,
+    "door": true
    },
    {
     "r": [
@@ -3575,7 +3579,8 @@
      }
     ],
     "space": "panorama",
-    "approach": true
+    "approach": true,
+    "door": true
    },
    {
     "r": [
@@ -3615,7 +3620,8 @@
      }
     ],
     "space": "panorama",
-    "approach": true
+    "approach": true,
+    "door": true
    },
    {
     "r": [
@@ -4161,7 +4167,8 @@
      }
     ],
     "space": "panorama",
-    "approach": true
+    "approach": true,
+    "door": true
    }
   ]
  },
@@ -4227,7 +4234,8 @@
      }
     ],
     "space": "room_world",
-    "approach": true
+    "approach": true,
+    "door": true
    }
   ]
  },
@@ -4293,7 +4301,8 @@
      }
     ],
     "space": "room_world",
-    "approach": true
+    "approach": true,
+    "door": true
    }
   ]
  },

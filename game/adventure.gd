@@ -20,6 +20,10 @@ const CLOSED_PHONE := preload("res://art/mobile_close_680e921.webp")
 const INTRO := preload("res://cinematics/nightmare.ogv")
 const OPEN_ROOM := preload("res://art/image_26ca444.webp")
 var intro: VideoStreamPlayer
+var intro_elapsed := 0.0
+var crossing := false
+var destination := ""
+var fade_elapsed := 0.0
 var atmosphere := ColorRect.new()
 var curtain_gather := 0.0
 var phone_icon: Sprite2D
@@ -93,7 +97,7 @@ func _ready() -> void:
 			Input.set_custom_mouse_cursor(preload("res://art/inspect_cursor.png"), shape, Vector2(2, 3))
 	if "--flow=1" in OS.get_cmdline_user_args() and not testing:
 		go_to("421:10")
-	elif not testing and not reduce_motion and "--skip-intro" not in OS.get_cmdline_user_args():
+	elif "--skip-intro" not in OS.get_cmdline_user_args():
 		play_intro()
 	else:
 		go_to(MENU)
@@ -101,6 +105,9 @@ func _ready() -> void:
 		call_deferred("_run_verification")
 
 func play_intro() -> void:
+	if intro: return
+	intro_elapsed = 0.0
+	sound.stream_paused = true
 	intro = VideoStreamPlayer.new()
 	intro.stream = INTRO
 	intro.expand = true
@@ -117,7 +124,6 @@ func play_intro() -> void:
 	intro.add_child(watchdog)
 	watchdog.timeout.connect(end_intro)
 	watchdog.start(14.8)
-	if not intro.is_playing(): end_intro()
 
 func end_intro() -> void:
 	if not intro: return
@@ -125,7 +131,10 @@ func end_intro() -> void:
 	intro.queue_free()
 	intro = null
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	go_to(MENU)
+	if current_id == MENU:
+		sound.stream_paused = false
+	else:
+		go_to(MENU)
 
 func _on_stride() -> void:
 	if not modal and not phone_screen and arthur.backdrop and arthur.animation in [&"walk_left", &"walk_right"] and arthur.frame in [0, 6]:
@@ -152,7 +161,12 @@ func _clear_layer(parent: Node) -> void:
 		child.queue_free()
 
 func _process(delta: float) -> void:
-	if intro: return
+	if intro:
+		intro_elapsed += delta
+		return
+	if crossing:
+		advance_crossing(delta)
+		return
 	var blocked := modal != null or phone_screen != null
 	var manual := false
 	var direction := 0.0
@@ -176,38 +190,71 @@ func _process(delta: float) -> void:
 		var feet := Rect2(arthur.world_x - 18, arthur.FEET_Y - 100, 36, 100)
 		if feet.intersects(contact_zone, true):
 			var action := pending_action
-			if action.to == "601:309":
-				arthur.positions[&"living_room"] = 300.0
-			elif arthur.room == &"living_room" and action.to == "586:368":
-				arthur.positions[&"bedroom"] = 2260.0
-			elif arthur.room == &"bedroom" and action.to in ["572:269", "586:345"]:
-				arthur.positions[&"kitchen"] = 1850.0
-			elif arthur.room == &"kitchen" and action.to in [BEDROOM, "586:368"]:
-				arthur.positions[&"bedroom"] = 320.0
 			pending_action = {}
 			arthur.target_x = arthur.world_x
-			dispatch(action, {})
+			if action.to in [BEDROOM, "586:368", "572:269", "586:345", "601:309"]:
+				begin_crossing(action.to)
+			else:
+				dispatch(action, {})
 
 	update_door_hint()
 
-func nearby_target() -> Dictionary:
-	if modal or phone_screen or not arthur.backdrop:
+# One persistent overlay covers both rooms, including HUD and hover previews.
+func begin_crossing(id: String) -> void:
+	crossing = true
+	destination = id
+	fade_elapsed = 0.0
+	clear_highlight()
+	arthur.play(&"idle")
+	$Interface/RoomFade.modulate.a = 0.0
+	$Interface/RoomFade.show()
+
+func advance_crossing(delta: float) -> void:
+	var veil := $Interface/RoomFade as ColorRect
+	var fade_out := 0.25 if reduce_motion else 0.50
+	var fade_in := 0.32 if reduce_motion else 0.60
+	fade_elapsed += delta
+	if not destination.is_empty():
+		veil.modulate.a = smoothstep(0.0, fade_out, fade_elapsed)
+		if fade_elapsed < fade_out: return
+		# Always render a fully dark frame, even on a slow disk or low frame rate.
+		match destination:
+			"601:309":
+				arthur.positions[&"living_room"] = 300.0
+			"572:269", "586:345":
+				arthur.positions[&"kitchen"] = 1850.0
+			_:
+				arthur.positions[&"bedroom"] = 2260.0 if arthur.room == &"living_room" else 320.0
+		go_to(destination)
+		destination = ""
+		fade_elapsed = 0.0
+		return
+	var hold := 0.08 if reduce_motion else 0.16
+	veil.modulate.a = 1.0 - smoothstep(hold, hold + fade_in, fade_elapsed)
+	if fade_elapsed >= hold + fade_in:
+		veil.hide()
+		crossing = false
+		update_door_hint()
+
+func nearby_door() -> Dictionary:
+	if crossing or modal or phone_screen or not arthur.backdrop:
 		return {}
 	for hit in current_hits:
-		if hit.get("approach", false):
+		if hit.get("door", false):
 			var zone := hit_rect(hit).grow(18)
 			if arthur.global_position.x >= zone.position.x and arthur.global_position.x <= zone.end.x:
 				return hit
 	return {}
 
 func update_door_hint() -> void:
-	var hit := nearby_target()
-	door_hint.visible = not hit.is_empty() and find_action(hit, "ON_CLICK").get("to", "") != "428:44" and pending_action.is_empty()
+	var hit := nearby_door()
+	door_hint.visible = not hit.is_empty() and pending_action.is_empty()
 	if door_hint.visible:
 		var rect := hit_rect(hit)
 		door_hint.position = Vector2(clampf(rect.get_center().x - door_hint.size.x / 2, 10, 1910 - door_hint.size.x), maxf(10.0, rect.position.y - 30.0))
 
 func use_nearby() -> void:
+	if crossing: return
 	if shown_id == "596:209":
 		for hit in current_hits:
 			var unlock := find_action(hit, "ON_CLICK", "NAVIGATE")
@@ -216,7 +263,7 @@ func use_nearby() -> void:
 				return
 	if shown_id in ["601:266", "601:279"] and advance_dialogue():
 		return
-	var hit := nearby_target()
+	var hit := nearby_door()
 	if not hit.is_empty():
 		interact(find_action(hit, "ON_CLICK", "NAVIGATE"), hit)
 		keyboard_approach = true
@@ -264,6 +311,9 @@ func interact(action: Dictionary, hit: Dictionary) -> void:
 			bounds.size.x = 180
 	contact_zone = bounds
 	pending_action = action
+	if hit.get("door", false) and door_open and action.to == "596:209":
+		pending_action = action.duplicate()
+		pending_action.to = "601:309"
 	arthur.target_x = arthur.floor_x(bounds.get_center().x)
 
 
@@ -385,7 +435,7 @@ func _show_screen(id: String, seconds: float) -> void:
 		var source := "586:345" if day == 2 else "572:269"
 		if not current_hits.any(func(h: Dictionary) -> bool: return find_action(h, "ON_CLICK").get("to") in [BEDROOM, "586:368"]):
 			for h in flow[source].hits:
-				if h.get("approach", false):
+				if h.get("door", false):
 					var door: Dictionary = h.duplicate(true)
 					door.r[0] += 277 - arthur.authored_origin
 					current_hits.append(door)
@@ -424,7 +474,7 @@ func _show_screen(id: String, seconds: float) -> void:
 			shelves.texture = preload("res://art/kuhnya_scen_klyuch_6f02d18.jpg")
 			current_hits.append(_action_area(Rect2(577, 540, 224, 364), FOUND_BEER, "Can of beer"))
 	if old != null and is_instance_valid(old):
-		if testing or reduce_motion or seconds <= 0 or id in ["572:247", "572:386", "572:410"] or fading:
+		if crossing or testing or reduce_motion or seconds <= 0 or id in ["572:247", "572:386", "572:410"] or fading:
 			$Stage.remove_child(old)
 			old.queue_free()
 		else:
@@ -469,10 +519,7 @@ func prepare_mood(id: String, previous: String) -> bool:
 		var title := current_screen.get_child(1) as Node2D
 		var timing := float(flow[id].timer.delay)
 		title.create_tween().tween_property(title, "modulate:a", 0.0, 0.55).set_delay(timing - 0.55)
-	# Fade through black on thresholds and when Arthur looks up from the drawer.
-	var returning := previous in ["572:269", "572:265", "586:345", "586:334", "601:309", "601:320", "478:5"] and id in [BEDROOM, "586:368"]
-	var leaving := previous in [BEDROOM, "586:368", "601:292"] and id in ["572:269", "586:345", "601:309"]
-	if returning or leaving:
+	if previous == "478:5" and id == BEDROOM:
 		var veil := ColorRect.new()
 		veil.color = Color("#020109")
 		veil.size = atmosphere.size
@@ -667,7 +714,7 @@ func highlight(hit: Dictionary) -> void:
 
 func move_pointer(pos: Vector2) -> void:
 	last_pointer = pos
-	if modal or not pending_action.is_empty():
+	if crossing or intro or modal or not pending_action.is_empty():
 		return
 	if current_screen is TitleMenu:
 		current_screen.set_gaze(current_screen.gaze_at(pos), reduce_motion)
@@ -703,7 +750,7 @@ func move_pointer(pos: Vector2) -> void:
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if hand else Input.CURSOR_ARROW)
 
 func click_at(pos: Vector2) -> void:
-	if modal:
+	if crossing or intro or modal:
 		return
 	if not pending_action.is_empty():
 		arthur.target_x = arthur.world_x
@@ -896,9 +943,12 @@ func save_settings(fullscreen: bool) -> void:
 	config.save("user://settings.cfg")
 
 func _unhandled_input(event: InputEvent) -> void:
+	if crossing:
+		get_viewport().set_input_as_handled()
+		return
 	if intro:
 		var skip: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_SPACE, KEY_ESCAPE]
-		if skip or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		if skip or (intro_elapsed >= 0.85 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 			end_intro()
 			get_viewport().set_input_as_handled()
 		return

@@ -47,6 +47,11 @@ func setup(owner_game: Node, mode: String) -> void:
 			motion.text = "Reduced motion   " + ("On" if game.reduce_motion else "Off")
 			game.save_settings(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
 		)
+		if game.current_id == game.MENU:
+			make_button("Replay intro").pressed.connect(func() -> void:
+				game.close_panel()
+				game.play_intro()
+			)
 		var back := make_button("Back")
 		back.pressed.connect(func() -> void:
 			if game.current_id == game.MENU: game.close_panel()
@@ -74,6 +79,8 @@ func setup(owner_game: Node, mode: String) -> void:
 	help.text = "Click to explore  /  Esc to return"
 	help.add_theme_font_size_override("font_size", 28)
 	help.add_theme_color_override("font_color", Color("#b9b3af"))
+	if mode == "settings":
+		help.text += "    /    v" + str(ProjectSettings.get_setting("application/config/version"))
 	panel.add_child(help)
 
 func make_button(caption: String) -> Button:
