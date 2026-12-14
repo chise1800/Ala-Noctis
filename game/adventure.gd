@@ -1,6 +1,6 @@
 extends Node2D
 
-const DEFAULT_REDUCED_MOTION := false
+const DEFAULT_REDUCED_MOTION := true
 const FADE_OUT := 0.50
 const FADE_HOLD := 0.16
 const FADE_IN := 0.60

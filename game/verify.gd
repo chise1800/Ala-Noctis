@@ -224,7 +224,7 @@ func check_pull(start: float, finish: float) -> void:
 func run(owner_game: Node) -> void:
 	game = owner_game
 	if not FileAccess.file_exists("user://settings.cfg"):
-		check(not game.reduce_motion, "Reduced motion must default to Off")
+		check(game.reduce_motion, "Reduced motion must default to On")
 	check(game.INTRO is VideoStreamTheora, "Opening movie missing in export")
 	check(game.intro != null, "Normal launch skipped intro")
 	var click := InputEventMouseButton.new()
