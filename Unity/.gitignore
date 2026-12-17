@@ -1,0 +1,13 @@
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Builds/
+/Assets/Resources/Ala/
+/Assets/Resources/Ala.meta
+/Assets/StreamingAssets/intro.mp4
+/Assets/StreamingAssets/intro.mp4.meta
+/.vs/
+*.csproj
+*.sln
