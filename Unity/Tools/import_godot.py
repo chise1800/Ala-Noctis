@@ -68,9 +68,7 @@ def clips(rel):
     for k,a,p in sec:
         if k!="resource": continue
         s=p["animations"]
-        for m in re.finditer(r'\{[^{}]*?"name":\s*&?"([^"]+)"[^{}]*?\}',s):
-            pass
-        # The outer dictionaries contain nested frame dictionaries. Split by balanced braces.
+            # The outer dictionaries contain nested frame dictionaries. Split by balanced braces.
         depth=0; start=0
         for i,c in enumerate(s):
             if c=="{":
@@ -107,7 +105,7 @@ def render_text(p,ext,uid):
     rgba=tuple(round(max(0,min(1,c))*255) for c in ink)
     scale=2
     # Draw using authored glyph baselines; preserve exact positions rather than reflow.
-    im=Image.new("RGBA",(4096*scale,2048*scale))
+    im=Image.new("RGBA",(max(1920,round(float(p.get("line_width","1100"))+size*3))*scale,1080*scale))
     d=ImageDraw.Draw(im)
     if glyphs and text==string(p.get("design_text")):
         for i in range(0,len(glyphs),4):
@@ -139,9 +137,16 @@ def graph(rel, prefix="", root_override=None, stack=()):
         if root and root_override is None: continue
         parent=prefix if root else (prefix if a["parent"]=="." else "/".join(filter(None,[prefix,a["parent"]])))
         name=root_override[0] if root else "/".join(filter(None,[parent,a["name"]]))
-        if root: p={**p,**root_override[1]}; ext={**ext,**root_override[2]}
-        # instance is an unquoted attribute, parsed separately below
-        if a.get("_instance"): pass
+        if root:
+            # Resolve resource IDs before merging instance overrides; IDs are file-local.
+            source_ext=ext
+            for key,value in root_override[1].items():
+                rid=ref(value)
+                if rid is not None:
+                    mapped="__override_"+rid
+                    ext={**ext,mapped:root_override[2][rid]}
+                    value=value.replace('"'+rid+'"','"'+mapped+'"')
+                p={**p,key:value}
         typ=a.get("type","Node2D")
         n={"name":name,"kind":typ,"matrix":matrix(p),"visible":p.get("visible","true")!="false","centered":p.get("centered","true")=="true"}
         if "offset" in p: n["offset"]=nums(p["offset"])

@@ -38,6 +38,10 @@ public sealed class AlaRuntime : MonoBehaviour
     AudioSource bed,tail,effect,foot,pulse;
     float bedMix=1;
     VideoPlayer video;
+    Material curtainMaterial, nightmareMaterial;
+    RenderTexture curtainTexture,nightmareTexture;
+    float lastCurtain=-1;
+    int lastNightFrame=-1;
     RenderTexture introTexture;
     bool intro;
     string destination="";
@@ -90,6 +94,8 @@ public sealed class AlaRuntime : MonoBehaviour
             var a=Resource<TextAsset>("flow");var b=Resource<TextAsset>("scenes");var c=Resource<TextAsset>("animations");
             if(!a||!b||!c) throw new Exception("Missing converted assets. Run Unity/Tools/import_godot.py.");
             flow=JObject.Parse(a.text);scenes=JObject.Parse(b.text);animations=JObject.Parse(c.text);
+            var curtainShader=Resources.Load<Shader>("AlaCurtain");if(curtainShader)curtainMaterial=new Material(curtainShader);
+            var nightmareShader=Resources.Load<Shader>("AlaNightmare");if(nightmareShader)nightmareMaterial=new Material(nightmareShader);
             bed=Channel(true);tail=Channel(true);effect=Channel();foot=Channel();pulse=Channel(true);pulse.clip=Clip("monitor");pulse.volume=.18f;
             full=PlayerPrefs.GetInt("AlaFullscreen",1)==1;reduced=PlayerPrefs.GetInt("AlaReduced",1)==1;
             Screen.SetResolution(full?Display.main.systemWidth:1280,full?Display.main.systemHeight:720,full?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
@@ -289,7 +295,7 @@ public sealed class AlaRuntime : MonoBehaviour
             if(phone==""){
                 var pan=Action(h,"MOUSE_ENTER","NAVIGATE");
                 // With a walking camera, an edge is not a request to teleport Arthur.
-                if(pan!=null&&S(pan,"to")!=shown&&room==""){Go(S(pan,"to"),F(pan,"time"));return;}
+                if(pan!=null&&S(pan,"to")!=shown&&(room==""||room=="living_room")){Go(S(pan,"to"),F(pan,"time"));return;}
                 var prev=Action(h,"ON_HOVER","NAVIGATE");
                 if(prev!=null&&S(prev,"to")!=shown){previews.Push((shown,HitRect(h)));Show(S(prev,"to"),F(prev,"time"));return;}
             }
@@ -510,7 +516,7 @@ public sealed class AlaRuntime : MonoBehaviour
             if(walking){stepClock+=dt;if(stepClock>=.42f){stepClock=0;foot.PlayOneShot(Clip("step"+(stepIndex++%4)));}}
             else stepClock=0;
             animClock+=dt;
-            if(pending!=null&&(new Rect(worldX-18,817,36,100).Overlaps(contact)||Mathf.Abs(targetX-worldX)<.5f)){
+            if(pending!=null&&new Rect(worldX-18,817,36,100).Overlaps(contact)){
                 var action=pending;pending=null;targetX=worldX;
                 if(CrossRooms.Contains(S(action,"to"))){destination=S(action,"to");crossing=0;ClearHighlight();return;}
                 Dispatch(action);return;
@@ -543,13 +549,14 @@ public sealed class AlaRuntime : MonoBehaviour
     {
         if(!Visible(list,n))return;
         string name=S(n,"name"),p=S(n,"tex");var region=n["region"];
-        if(stage&&phone!=""&&(p==ClosedPhone||name.StartsWith("ikonka_")||p.Contains("ramka_dialoga")||n["text"]!=null))return;
+        if(stage&&phone!=""&&(p==ClosedPhone||name.StartsWith("ikonka_")||p.Contains("ramka_dialoga")||name.StartsWith("arrow_")||n["text"]!=null))return;
         if(n["animation"] is JObject anim){var f=Frame(anim,reduced?0:Time.unscaledTime);p=S(f,"tex");region=f?["region"];}
         GUI.matrix=basis*World(list,n,stage);
         if(n["overrideText"]!=null){
             var style=Style(S(n,"font","fonts/dialogue_light"),F(n,"size",28),Col(n["ink"],Color.white)*tint);
             GUI.Label(new Rect(0,0,F(n,"width",1045),500),S(n,"overrideText"),style);return;
         }
+        if(stage&&name.StartsWith("arrow_")&&Tex("art/navigation_arrow.png"))p="art/navigation_arrow.png";
         var tex=Tex(p);if(!tex)return;
         var crop=region==null?new Rect(0,0,tex.width,tex.height):RectOf(region);
         var offset=n["offset"];
@@ -557,9 +564,15 @@ public sealed class AlaRuntime : MonoBehaviour
         var r=new Rect(N(offset,0),N(offset,1),w,h);
         if(B(n,"centered",true)){r.x-=w/2;r.y-=h/2;}
         if(stage&&name.StartsWith("kuhnya_sceny_sh_torva_")){
-            // Keep the drape animated even when reduced motion is enabled.
-            crop=new Rect(0,0,tex.width,tex.height);
-            r.width=tex.width*Mathf.Lerp(1,.17f,curtain);r.height=tex.height;
+            // Preserve the Godot fold shader and mirrored full-size panel.
+            crop=new Rect(0,0,tex.width,tex.height);r.width=tex.width;r.height=tex.height;
+            if(curtainMaterial){
+                if(!curtainTexture){curtainTexture=new RenderTexture(tex.width,tex.height,0,RenderTextureFormat.ARGB32);curtainTexture.Create();}
+                if(lastCurtain!=curtain){
+                    curtainMaterial.SetFloat("_Gathered",curtain);Graphics.Blit(tex,curtainTexture,curtainMaterial);lastCurtain=curtain;
+                }
+                DrawTex(curtainTexture,r,new Rect(0,0,1,1),tint);return;
+            }
         }
         if(stage&&name.StartsWith("rectangle_34_")&&day==2)tint*=new Color(.75f,.5f,.85f,1);
         var uv=new Rect(crop.x/tex.width,1-(crop.y+crop.height)/tex.height,crop.width/tex.width,crop.height/tex.height);
@@ -588,7 +601,17 @@ public sealed class AlaRuntime : MonoBehaviour
         if(!drawn)RenderArthur(basis,tint);
         GUI.matrix=basis;
         bool dark=day==1&&!medicine&&!Has(shown,Menu,DayOne,"574:88","574:159");
-        if(dark||Has(shown,"574:182","574:194","574:202"))Solid(new Rect(0,0,1920,1080),new Color(.015f,.005f,.035f,dark?.16f:.1f));
+        bool smoke=Has(shown,"574:182","574:194","574:202");
+        if(dark||smoke){
+            if(nightmareMaterial){
+                if(!nightmareTexture){nightmareTexture=new RenderTexture(1920,1080,0,RenderTextureFormat.ARGB32);nightmareTexture.Create();}
+                if(lastNightFrame!=Time.frameCount){
+                    nightmareMaterial.SetFloat("_Density",smoke?.11f:.065f);nightmareMaterial.SetFloat("_Shade",smoke?.10f:.27f);
+                    nightmareMaterial.SetFloat("_Flicker",reduced?0:1);Graphics.Blit(Texture2D.whiteTexture,nightmareTexture,nightmareMaterial);lastNightFrame=Time.frameCount;
+                }
+                DrawTex(nightmareTexture,new Rect(0,0,1920,1080),new Rect(0,0,1,1),Color.white);
+            }else Solid(new Rect(0,0,1920,1080),new Color(.015f,.005f,.035f,dark?.16f:.1f));
+        }
         if(phone==""){
             foreach(var h in hits.Where(h=>S(h,"label")=="Group 3"&&Action(h)!=null)){
                 var arrow=Tex("art/navigation_arrow.png");var r=HitRect(h);if(arrow)DrawTex(arrow,new Rect(r.center.x-25,r.center.y-25,50,50),new Rect(0,0,1,1),Color.white);
@@ -648,5 +671,5 @@ public sealed class AlaRuntime : MonoBehaviour
         }
         GUI.matrix=Identity;GUI.EndGroup();GUI.matrix=old;
     }
-    void OnDestroy(){if(introTexture){introTexture.Release();Destroy(introTexture);}}
+    void OnDestroy(){foreach(var r in new[]{introTexture,curtainTexture,nightmareTexture})if(r){r.Release();Destroy(r);}if(curtainMaterial)Destroy(curtainMaterial);if(nightmareMaterial)Destroy(nightmareMaterial);}
 }

@@ -18,6 +18,7 @@ public sealed class AlaImportSettings : AssetPostprocessor
         t.npotScale=TextureImporterNPOTScale.None;
         t.wrapMode=TextureWrapMode.Clamp;
         t.filterMode=FilterMode.Bilinear;
+        if(assetPath.EndsWith("/inspect_cursor.png.png")) { t.isReadable=true; t.alphaIsTransparency=true; }
     }
 }
 [InitializeOnLoad]
