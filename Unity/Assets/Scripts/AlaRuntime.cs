@@ -91,6 +91,7 @@ public sealed class AlaRuntime : MonoBehaviour
     void Awake()
     {
         try {
+            if(!Camera.main){var g=new GameObject("Main Camera");g.tag="MainCamera";var cam=g.AddComponent<Camera>();cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Color.black;g.AddComponent<AudioListener>();}
             var a=Resource<TextAsset>("flow");var b=Resource<TextAsset>("scenes");var c=Resource<TextAsset>("animations");
             if(!a||!b||!c) throw new Exception("Missing converted assets. Run Unity/Tools/import_godot.py.");
             flow=JObject.Parse(a.text);scenes=JObject.Parse(b.text);animations=JObject.Parse(c.text);

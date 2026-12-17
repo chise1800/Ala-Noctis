@@ -55,6 +55,19 @@ public static class AlaProject
         PlayerSettings.runInBackground=false;
         AssetDatabase.SaveAssets();
     }
+    public static void CloudPreExport()
+    {
+        if(!File.Exists("Assets/Resources/Ala/flow.json") || !File.Exists("Assets/StreamingAssets/intro.mp4")) throw new System.Exception("Ala asset conversion missing. Configure Unity/Tools/cloud-prebuild.sh.");
+        if(!File.Exists(ScenePath)) throw new System.Exception("Launch scene missing.");
+        EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
+        PlayerSettings.productName="Ala Noctis";
+        PlayerSettings.companyName="Ala Noctis";
+        PlayerSettings.defaultScreenWidth=1920;
+        PlayerSettings.defaultScreenHeight=1080;
+        PlayerSettings.fullScreenMode=FullScreenMode.FullScreenWindow;
+        PlayerSettings.runInBackground=false;
+        AssetDatabase.SaveAssets();
+    }
     [MenuItem("Ala Noctis/Build Windows x64")]
     public static void BuildWindows()
     {
