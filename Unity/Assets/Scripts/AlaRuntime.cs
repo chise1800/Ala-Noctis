@@ -11,7 +11,7 @@ public sealed class AlaRuntime : MonoBehaviour
 {
     const string Menu="490:147", DayOne="574:86", DayTwo="584:266", Bedroom="560:449", Key="574:231", Beer="574:234", UseKey="596:226", FridgeTwo="586:412";
     const string PhoneOne="560:701", PhoneTwo="586:398";
-    const string ClosedPhone="art/mobile_close_680e921.webp", OpenPhone="art/phone_open_hud.png";
+    const string ClosedPhone="art/mobile_close_680e921.webp", OpenPhoneTexture="art/phone_open_hud.png";
     static readonly HashSet<string> CrossRooms=new() {Bedroom,"586:368","572:269","586:345","601:309"};
     static readonly HashSet<string> Drawer=new() {"472:12","472:13","472:14","483:8","486:69","478:15","486:27","486:57","478:5","478:6"};
     static readonly HashSet<string> Smoke=new() {"574:159","574:182","574:194","574:202"};
@@ -625,7 +625,7 @@ public sealed class AlaRuntime : MonoBehaviour
         var b=basis*Matrix4x4.Translate(phoneOrigin);
         foreach(var n in phoneNodes.OfType<JObject>())RenderNode(phoneNodes,n,b,false,Color.white);
         foreach(var n in nodes.OfType<JObject>().Where(n=>S(n,"tex")==ClosedPhone)){
-            var copy=Clone(n);copy["tex"]=OpenPhone;RenderNode(nodes,copy,basis,true,Color.white);
+            var copy=Clone(n);copy["tex"]=OpenPhoneTexture;RenderNode(nodes,copy,basis,true,Color.white);
         }
     }
     bool PanelButton(string caption,float y)

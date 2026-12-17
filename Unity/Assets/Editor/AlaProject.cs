@@ -57,7 +57,7 @@ public static class AlaProject
     }
     public static void CloudPreExport()
     {
-        if(!File.Exists("Assets/Resources/Ala/flow.json") || !File.Exists("Assets/StreamingAssets/intro.mp4")) throw new System.Exception("Ala asset conversion missing. Configure Unity/Tools/cloud-prebuild.sh.");
+        if(!File.Exists("Assets/Resources/Ala/flow.json") || !File.Exists("Assets/StreamingAssets/intro.mp4")) throw new System.Exception("Ala asset conversion missing. Configure cloud-prebuild.sh.");
         if(!File.Exists(ScenePath)) throw new System.Exception("Launch scene missing.");
         EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
         PlayerSettings.productName="Ala Noctis";
