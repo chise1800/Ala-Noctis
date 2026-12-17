@@ -53,6 +53,8 @@ public static class AlaProject
         PlayerSettings.defaultScreenHeight=1080;
         PlayerSettings.fullScreenMode=FullScreenMode.FullScreenWindow;
         PlayerSettings.runInBackground=false;
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64,false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64,new[]{UnityEngine.Rendering.GraphicsDeviceType.Direct3D11});
         AssetDatabase.SaveAssets();
     }
     public static void CloudPreExport()
@@ -66,6 +68,8 @@ public static class AlaProject
         PlayerSettings.defaultScreenHeight=1080;
         PlayerSettings.fullScreenMode=FullScreenMode.FullScreenWindow;
         PlayerSettings.runInBackground=false;
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64,false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64,new[]{UnityEngine.Rendering.GraphicsDeviceType.Direct3D11});
         AssetDatabase.SaveAssets();
     }
     [MenuItem("Ala Noctis/Build Windows x64")]

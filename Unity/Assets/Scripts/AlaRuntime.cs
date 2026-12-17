@@ -42,6 +42,11 @@ public sealed class AlaRuntime : MonoBehaviour
     RenderTexture curtainTexture,nightmareTexture;
     float lastCurtain=-1;
     int lastNightFrame=-1;
+    int lastNightMode=-1;
+    bool lastNightReduced;
+    Texture2D lastCurtainSource;
+    bool effectFailureLogged;
+    bool EffectsDisabled => Environment.GetCommandLineArgs().Contains("--safe-render");
     RenderTexture introTexture;
     bool intro;
     string destination="";
@@ -101,6 +106,7 @@ public sealed class AlaRuntime : MonoBehaviour
             full=PlayerPrefs.GetInt("AlaFullscreen",1)==1;reduced=PlayerPrefs.GetInt("AlaReduced",1)==1;
             Screen.SetResolution(full?Display.main.systemWidth:1280,full?Display.main.systemHeight:720,full?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
             var cursor=Tex("art/inspect_cursor.png");if(cursor) Cursor.SetCursor(cursor,new Vector2(2,3),CursorMode.Auto);
+            QualitySettings.vSyncCount=1;
             Application.targetFrameRate=60;
             if(Environment.GetCommandLineArgs().Contains("--skip-intro")) Go(Menu);
             else if(Environment.GetCommandLineArgs().Contains("--flow=1")) Go("421:10");
@@ -530,9 +536,63 @@ public sealed class AlaRuntime : MonoBehaviour
         if((mouse-lastMouse).sqrMagnitude>.1f){lastMouse=mouse;MovePointer(mouse);}
         if(Input.GetMouseButtonDown(0)&&new Rect(0,0,1920,1080).Contains(mouse))Click(mouse);
     }
+    bool DarkVeil => day==1&&!medicine&&!Has(shown,Menu,DayOne,"574:88","574:159");
+    bool SmokeVeil => Has(shown,"574:182","574:194","574:202");
+    static bool Ready(RenderTexture rt) => rt && rt.IsCreated();
+    static void BlitPreservingTarget(Texture source,RenderTexture destination,Material material)
+    {
+        var previous=RenderTexture.active;
+        bool srgb=GL.sRGBWrite;
+        try { Graphics.Blit(source,destination,material); }
+        finally { RenderTexture.active=previous; GL.sRGBWrite=srgb; }
+    }
+    void LateUpdate()
+    {
+        // Never change the render target during IMGUI composition.
+        if(intro||nodes==null||error!=""||EffectsDisabled)return;
+        var previous=RenderTexture.active;
+        bool srgb=GL.sRGBWrite;
+        try{
+            if(curtainMaterial){
+                var layer=nodes.OfType<JObject>().FirstOrDefault(n=>S(n,"name").StartsWith("kuhnya_sceny_sh_torva_")&&Visible(nodes,n));
+                var source=Tex(S(layer,"tex"));
+                if(source){
+                    if(!curtainTexture||curtainTexture.width!=source.width||curtainTexture.height!=source.height){
+                        if(curtainTexture){curtainTexture.Release();Destroy(curtainTexture);}
+                        curtainTexture=new RenderTexture(source.width,source.height,0,RenderTextureFormat.ARGB32);
+                        lastCurtain=-1;
+                    }
+                    if(!curtainTexture.IsCreated()){curtainTexture.Create();lastCurtain=-1;}
+                    if(Ready(curtainTexture)&&(lastCurtain!=curtain||lastCurtainSource!=source)){
+                        curtainMaterial.SetFloat("_Gathered",curtain);
+                        BlitPreservingTarget(source,curtainTexture,curtainMaterial);
+                        lastCurtain=curtain;lastCurtainSource=source;
+                    }
+                }
+            }
+            if(nightmareMaterial&&(DarkVeil||SmokeVeil)){
+                if(!nightmareTexture)nightmareTexture=new RenderTexture(1920,1080,0,RenderTextureFormat.ARGB32);
+                if(!nightmareTexture.IsCreated()){nightmareTexture.Create();lastNightFrame=-1;}
+                int mode=SmokeVeil?1:0;
+                int tick=reduced?0:Mathf.FloorToInt(Time.unscaledTime*12);
+                if(Ready(nightmareTexture)&&(lastNightFrame!=tick||lastNightMode!=mode||lastNightReduced!=reduced)){
+                    nightmareMaterial.SetFloat("_Density",SmokeVeil?.11f:.065f);
+                    nightmareMaterial.SetFloat("_Shade",SmokeVeil?.10f:.27f);
+                    nightmareMaterial.SetFloat("_Flicker",reduced?0:1);
+                    BlitPreservingTarget(Texture2D.whiteTexture,nightmareTexture,nightmareMaterial);
+                    lastNightFrame=tick;lastNightMode=mode;lastNightReduced=reduced;
+                }
+            }
+        }catch(Exception ex){
+            lastCurtain=-1;lastNightFrame=-1;
+            if(!effectFailureLogged){effectFailureLogged=true;Debug.LogWarning("Ala effects fallback: "+ex.Message);}
+        }finally{RenderTexture.active=previous;GL.sRGBWrite=srgb;}
+    }
     void DrawTex(Texture tex,Rect r,Rect uv,Color color)
     {
-        if(!tex)return;Color old=GUI.color;GUI.color=color;GUI.DrawTextureWithTexCoords(r,tex,uv,true);GUI.color=old;
+        if(!tex||Event.current.type!=EventType.Repaint)return;
+        Color old=GUI.color;
+        try{GUI.color=color;GUI.DrawTextureWithTexCoords(r,tex,uv,true);}finally{GUI.color=old;}
     }
     void Solid(Rect rect,Color color)=>DrawTex(Texture2D.whiteTexture,rect,new Rect(0,0,1,1),color);
     GUIStyle Style(string font,float size,Color color)
@@ -565,15 +625,13 @@ public sealed class AlaRuntime : MonoBehaviour
         var r=new Rect(N(offset,0),N(offset,1),w,h);
         if(B(n,"centered",true)){r.x-=w/2;r.y-=h/2;}
         if(stage&&name.StartsWith("kuhnya_sceny_sh_torva_")){
-            // Preserve the Godot fold shader and mirrored full-size panel.
-            crop=new Rect(0,0,tex.width,tex.height);r.width=tex.width;r.height=tex.height;
-            if(curtainMaterial){
-                if(!curtainTexture){curtainTexture=new RenderTexture(tex.width,tex.height,0,RenderTextureFormat.ARGB32);curtainTexture.Create();}
-                if(lastCurtain!=curtain){
-                    curtainMaterial.SetFloat("_Gathered",curtain);Graphics.Blit(tex,curtainTexture,curtainMaterial);lastCurtain=curtain;
-                }
+            // Only sample a completed effect texture; never render it inside OnGUI.
+            if(!EffectsDisabled&&Ready(curtainTexture)&&lastCurtainSource==tex&&lastCurtain>=0){
+                r.width=tex.width;r.height=tex.height;
                 DrawTex(curtainTexture,r,new Rect(0,0,1,1),tint);return;
             }
+            // Keep the drapes moving even if the graphics effect is unavailable.
+            r.width*=Mathf.Lerp(1,.33f,curtain);
         }
         if(stage&&name.StartsWith("rectangle_34_")&&day==2)tint*=new Color(.75f,.5f,.85f,1);
         var uv=new Rect(crop.x/tex.width,1-(crop.y+crop.height)/tex.height,crop.width/tex.width,crop.height/tex.height);
@@ -601,17 +659,11 @@ public sealed class AlaRuntime : MonoBehaviour
         }
         if(!drawn)RenderArthur(basis,tint);
         GUI.matrix=basis;
-        bool dark=day==1&&!medicine&&!Has(shown,Menu,DayOne,"574:88","574:159");
-        bool smoke=Has(shown,"574:182","574:194","574:202");
+        bool dark=DarkVeil,smoke=SmokeVeil;
         if(dark||smoke){
-            if(nightmareMaterial){
-                if(!nightmareTexture){nightmareTexture=new RenderTexture(1920,1080,0,RenderTextureFormat.ARGB32);nightmareTexture.Create();}
-                if(lastNightFrame!=Time.frameCount){
-                    nightmareMaterial.SetFloat("_Density",smoke?.11f:.065f);nightmareMaterial.SetFloat("_Shade",smoke?.10f:.27f);
-                    nightmareMaterial.SetFloat("_Flicker",reduced?0:1);Graphics.Blit(Texture2D.whiteTexture,nightmareTexture,nightmareMaterial);lastNightFrame=Time.frameCount;
-                }
+            if(!EffectsDisabled&&Ready(nightmareTexture)&&lastNightFrame>=0)
                 DrawTex(nightmareTexture,new Rect(0,0,1920,1080),new Rect(0,0,1,1),Color.white);
-            }else Solid(new Rect(0,0,1920,1080),new Color(.015f,.005f,.035f,dark?.16f:.1f));
+            else Solid(new Rect(0,0,1920,1080),new Color(.015f,.005f,.035f,dark?.16f:.1f));
         }
         if(phone==""){
             foreach(var h in hits.Where(h=>S(h,"label")=="Group 3"&&Action(h)!=null)){
@@ -658,19 +710,23 @@ public sealed class AlaRuntime : MonoBehaviour
     void OnGUI()
     {
         if(error!=""){GUI.Label(new Rect(20,20,Screen.width-40,Screen.height-40),error);return;}
+        bool repaint=Event.current.type==EventType.Repaint;
+        if(!repaint&&modal=="")return;
         float s=Mathf.Min(Screen.width/1920f,Screen.height/1080f);
-        var old=GUI.matrix;GUI.matrix=Identity;Solid(new Rect(0,0,Screen.width,Screen.height),Color.black);
+        var old=GUI.matrix;var oldColor=GUI.color;
+        GUI.matrix=Identity;GUI.color=Color.white;Solid(new Rect(0,0,Screen.width,Screen.height),Color.black);
         GUI.BeginGroup(new Rect((Screen.width-1920*s)/2,(Screen.height-1080*s)/2,1920*s,1080*s));
+        try{
         var basis=Matrix4x4.Scale(new Vector3(s,s,1));GUI.matrix=basis;
         if(intro){if(introTexture)DrawTex(introTexture,new Rect(0,0,1920,1080),new Rect(0,0,1,1),Color.white);}
         else if(nodes!=null){
-            RenderStage(basis);if(phone!="")RenderPhone(basis);
+            if(repaint){RenderStage(basis);if(phone!="")RenderPhone(basis);}
             GUI.matrix=basis;
             if(fade>0)Solid(new Rect(0,0,1920,1080),new Color(0,0,0,Mathf.Clamp01(fade/.6f)*.45f));
             if(crossing>=0){float a=crossing<.5f?Mathf.SmoothStep(0,1,crossing/.5f):1-Mathf.SmoothStep(0,1,Mathf.Clamp01((crossing-.66f)/.6f));Solid(new Rect(0,0,1920,1080),new Color(0,0,0,a));}
             if(modal!="")Panel();
         }
-        GUI.matrix=Identity;GUI.EndGroup();GUI.matrix=old;
+        }finally{GUI.matrix=Identity;GUI.EndGroup();GUI.matrix=old;GUI.color=oldColor;}
     }
     void OnDestroy(){foreach(var r in new[]{introTexture,curtainTexture,nightmareTexture})if(r){r.Release();Destroy(r);}if(curtainMaterial)Destroy(curtainMaterial);if(nightmareMaterial)Destroy(nightmareMaterial);}
 }
