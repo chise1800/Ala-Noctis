@@ -18,3 +18,6 @@ The conversion preserves source image paths, layered transforms, crop regions, s
 
 ## Validation / limitations
 This is a migration preview, not a verified release. The authoring environment does not have Unity installed or a full local checkout. Run the import and compilation and compare against Godot's verify.gd before replacing the Godot build. Curtain and nightmare shaders have Unity equivalents; shader and interaction parity, precise text and scene layout, audio timing, and all game routes require in-editor validation.
+
+## Panorama rendering regression
+The 2626x1080 bedroom/living-room and 2197x1080 kitchen backgrounds are projected into screen pixels with UV-aware clipping instead of using a nested IMGUI clip group. Camera bounds are clamped on every room change and movement update. Verify both extremes of each room, locked/unlocked bedroom door, and phone/dialogue alignment at 1920x1080 and 1280x720.

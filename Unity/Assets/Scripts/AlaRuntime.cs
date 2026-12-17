@@ -32,6 +32,7 @@ public sealed class AlaRuntime : MonoBehaviour
     bool key,beer,door,medicine,declined,desk,reduced=true,full=true,keyboardApproach;
     float worldX,targetX,cameraX,authoredOrigin,facing,animClock,stepClock,timer=-1,fade,curtain,curtainTarget;
     float introClock;
+    Rect renderViewport;
     Vector2 phoneOrigin,gaze,lastMouse=new(-999,-999);
     Rect contact;
     Dictionary<string,float> positions=new();
@@ -166,6 +167,7 @@ public sealed class AlaRuntime : MonoBehaviour
             var h=Arr(Data(Bedroom),"hits").FirstOrDefault(h=>S(Action(h),"type")=="OVERLAY");if(h!=null)hits.Add(h.DeepClone());
         }
         if(room=="bedroom"&&door&&Has(id,"586:368","601:292"))Node(nodes,backdrop)["tex"]="art/image_26ca444.webp";
+        ClampRoomCamera();
         if(room=="bedroom"&&!door&&Has(id,Bedroom,"586:368","596:178","596:193")){
             var n=new JObject{["name"]="Panorama/DoorFocus",["kind"]="Sprite2D",["tex"]="art/door_focus.png",["visible"]=Has(id,"596:178","596:193"),["centered"]=false,["matrix"]=new JArray(-1,0,0,1,2626,0)};
             nodes.Insert(nodes.IndexOf(Node(nodes,backdrop))+1,n);
@@ -224,11 +226,24 @@ public sealed class AlaRuntime : MonoBehaviour
         n.Remove("region");
         bool entered=room!=next;room=next;
         if(entered){worldX=ClampX(positions.TryGetValue(room,out var x)?x:room=="bedroom"?640:room=="kitchen"?1080:1250);targetX=worldX;facing=0;cameraX=CameraTarget();animClock=0;}
+        ClampRoomCamera();
     }
-    float ClampX(float x) => room=="bedroom"?Mathf.Clamp(x,300,2300):room=="kitchen"?Mathf.Clamp(x,175,1880):Mathf.Clamp(x,280,2310);
-    float CameraTarget()
+    float RoomWidth()
     {
-        var t=Tex(S(Node(nodes,backdrop),"tex"));return Mathf.Clamp(worldX+facing*175-960,0,Mathf.Max(0,(t?t.width:1920)-1920));
+        var t=Tex(S(Node(nodes,backdrop),"tex"));return t?t.width:1920;
+    }
+    float ClampX(float x)
+    {
+        float min=room=="bedroom"?300:room=="kitchen"?175:280;
+        float max=room=="bedroom"?2300:room=="kitchen"?1880:2310;
+        return Mathf.Clamp(x,min,Mathf.Max(min,Mathf.Min(max,RoomWidth()-120)));
+    }
+    float CameraTarget()=>Mathf.Clamp(worldX+facing*175-960,0,Mathf.Max(0,RoomWidth()-1920));
+    void ClampRoomCamera()
+    {
+        if(room=="")return;
+        worldX=ClampX(worldX);targetX=ClampX(targetX);
+        cameraX=Mathf.Clamp(cameraX,0,Mathf.Max(0,RoomWidth()-1920));
     }
     Matrix4x4 Local(JObject n,bool stage)
     {
@@ -519,7 +534,7 @@ public sealed class AlaRuntime : MonoBehaviour
             float prev=worldX;float sign=Mathf.Sign(targetX-worldX);worldX=Mathf.MoveTowards(worldX,targetX,460*dt);
             bool walking=Mathf.Abs(worldX-prev)>.01f;if(walking)facing=sign;
             if(dir!=0&&pending==null)targetX=worldX;
-            cameraX=Mathf.Lerp(cameraX,CameraTarget(),1-Mathf.Exp(-5*dt));positions[room]=worldX;
+            cameraX=Mathf.Lerp(cameraX,CameraTarget(),1-Mathf.Exp(-5*dt));ClampRoomCamera();positions[room]=worldX;
             if(walking){stepClock+=dt;if(stepClock>=.42f){stepClock=0;foot.PlayOneShot(Clip("step"+(stepIndex++%4)));}}
             else stepClock=0;
             animClock+=dt;
@@ -588,11 +603,49 @@ public sealed class AlaRuntime : MonoBehaviour
             if(!effectFailureLogged){effectFailureLogged=true;Debug.LogWarning("Ala effects fallback: "+ex.Message);}
         }finally{RenderTexture.active=previous;GL.sRGBWrite=srgb;}
     }
+    // IMGUI clips local rectangles before applying some GUI matrices. A panoramic
+    // image can therefore lose its right-hand part when its origin is negative.
+    // Axis-aligned layers are projected and clipped explicitly in screen pixels,
+    // with an equivalent crop of the UVs. Mirrored sprites retain their UV order.
+    static bool ProjectClipped(Rect local,Rect source,Matrix4x4 matrix,Rect clip,out Rect dst,out Rect uv)
+    {
+        dst=default;uv=default;
+        if(local.width<=0||local.height<=0)return false;
+        Vector3 p=matrix.MultiplyPoint3x4(new Vector3(local.xMin,local.yMin,0));
+        Vector3 q=matrix.MultiplyPoint3x4(new Vector3(local.xMax,local.yMax,0));
+        float left=Mathf.Min(p.x,q.x),right=Mathf.Max(p.x,q.x);
+        float top=Mathf.Min(p.y,q.y),bottom=Mathf.Max(p.y,q.y);
+        float width=right-left,height=bottom-top;
+        if(width<.0001f||height<.0001f)return false;
+        float x0=Mathf.Max(left,clip.xMin),x1=Mathf.Min(right,clip.xMax);
+        float y0=Mathf.Max(top,clip.yMin),y1=Mathf.Min(bottom,clip.yMax);
+        if(x1<=x0||y1<=y0)return false;
+        float u0=p.x<=q.x?source.x:source.x+source.width;
+        float u1=p.x<=q.x?source.x+source.width:source.x;
+        float vt=p.y<=q.y?source.y+source.height:source.y;
+        float vb=p.y<=q.y?source.y:source.y+source.height;
+        float ul=Mathf.LerpUnclamped(u0,u1,(x0-left)/width);
+        float ur=Mathf.LerpUnclamped(u0,u1,(x1-left)/width);
+        float vu=Mathf.LerpUnclamped(vt,vb,(y0-top)/height);
+        float vl=Mathf.LerpUnclamped(vt,vb,(y1-top)/height);
+        dst=Rect.MinMaxRect(x0,y0,x1,y1);
+        uv=new Rect(ul,vl,ur-ul,vu-vl);
+        return true;
+    }
     void DrawTex(Texture tex,Rect r,Rect uv,Color color)
     {
         if(!tex||Event.current.type!=EventType.Repaint)return;
-        Color old=GUI.color;
-        try{GUI.color=color;GUI.DrawTextureWithTexCoords(r,tex,uv,true);}finally{GUI.color=old;}
+        var old=GUI.color;var matrix=GUI.matrix;
+        try{
+            GUI.color=color;
+            if(Mathf.Abs(matrix.m01)<.00001f&&Mathf.Abs(matrix.m10)<.00001f){
+                if(!ProjectClipped(r,uv,matrix,renderViewport,out var dst,out var crop))return;
+                GUI.matrix=Identity;
+                GUI.DrawTextureWithTexCoords(dst,tex,crop,true);
+            }else{
+                GUI.DrawTextureWithTexCoords(r,tex,uv,true);
+            }
+        }finally{GUI.matrix=matrix;GUI.color=old;}
     }
     void Solid(Rect rect,Color color)=>DrawTex(Texture2D.whiteTexture,rect,new Rect(0,0,1,1),color);
     GUIStyle Style(string font,float size,Color color)
@@ -714,10 +767,15 @@ public sealed class AlaRuntime : MonoBehaviour
         if(!repaint&&modal=="")return;
         float s=Mathf.Min(Screen.width/1920f,Screen.height/1080f);
         var old=GUI.matrix;var oldColor=GUI.color;
-        GUI.matrix=Identity;GUI.color=Color.white;Solid(new Rect(0,0,Screen.width,Screen.height),Color.black);
-        GUI.BeginGroup(new Rect((Screen.width-1920*s)/2,(Screen.height-1080*s)/2,1920*s,1080*s));
+        var screenRect=new Rect(0,0,Screen.width,Screen.height);
+        float left=(Screen.width-1920*s)/2,top=(Screen.height-1080*s)/2;
+        var viewport=new Rect(left,top,1920*s,1080*s);
+        renderViewport=screenRect;
+        GUI.matrix=Identity;GUI.color=Color.white;Solid(screenRect,Color.black);
+        renderViewport=viewport;
         try{
-        var basis=Matrix4x4.Scale(new Vector3(s,s,1));GUI.matrix=basis;
+        // Use the physical viewport directly instead of a clipping GUI group.
+        var basis=Matrix4x4.TRS(new Vector3(left,top,0),Quaternion.identity,new Vector3(s,s,1));GUI.matrix=basis;
         if(intro){if(introTexture)DrawTex(introTexture,new Rect(0,0,1920,1080),new Rect(0,0,1,1),Color.white);}
         else if(nodes!=null){
             if(repaint){RenderStage(basis);if(phone!="")RenderPhone(basis);}
@@ -726,7 +784,15 @@ public sealed class AlaRuntime : MonoBehaviour
             if(crossing>=0){float a=crossing<.5f?Mathf.SmoothStep(0,1,crossing/.5f):1-Mathf.SmoothStep(0,1,Mathf.Clamp01((crossing-.66f)/.6f));Solid(new Rect(0,0,1920,1080),new Color(0,0,0,a));}
             if(modal!="")Panel();
         }
-        }finally{GUI.matrix=Identity;GUI.EndGroup();GUI.matrix=old;GUI.color=oldColor;}
+        }finally{
+            GUI.matrix=Identity;renderViewport=screenRect;
+            // Cover letterbox edges after rotated layers and labels are drawn.
+            if(repaint){
+                if(left>0){Solid(new Rect(0,0,left,Screen.height),Color.black);Solid(new Rect(viewport.xMax,0,left,Screen.height),Color.black);}
+                if(top>0){Solid(new Rect(0,0,Screen.width,top),Color.black);Solid(new Rect(0,viewport.yMax,Screen.width,top),Color.black);}
+            }
+            GUI.matrix=old;GUI.color=oldColor;
+        }
     }
     void OnDestroy(){foreach(var r in new[]{introTexture,curtainTexture,nightmareTexture})if(r){r.Release();Destroy(r);}if(curtainMaterial)Destroy(curtainMaterial);if(nightmareMaterial)Destroy(nightmareMaterial);}
 }
