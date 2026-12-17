@@ -1,10 +1,10 @@
 # Ala Noctis — Unity port (migration preview)
 
-Source: Godot v0.1.19, commit 7ba4a02df9c6219f8dc25aab0de5189a53df14de, feature/arthur-room-animations. Godot remains untouched. Target: Unity 6.0 LTS (6000.0.85f1), Windows x64.
+Source: Godot v0.1.19, commit 7ba4a02df9c6219f8dc25aab0de5189a53df14de, feature/arthur-room-animations. Godot remains untouched. Target: Unity 6.7 LTS (6000.7.0f1), Windows x64.
 
 ## Open in Unity
 1. Download or clone the **port/unity** branch including the original art/audio/fonts/cinematics folders.
-2. Install Python 3.11+ and Unity 6.0 LTS via Unity Hub (Windows Build Support).
+2. Install Python 3.11+ and Unity 6.7 LTS via Unity Hub (Windows Build Support).
 3. From the repository root run:
    ```powershell
    py -m pip install -r Unity/Tools/requirements.txt
