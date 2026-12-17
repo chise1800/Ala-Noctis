@@ -37,6 +37,12 @@ public static class AlaProject
     {
         Directory.CreateDirectory("Assets/Scenes");
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var camera=new GameObject("Main Camera");
+        camera.tag="MainCamera";
+        var cam=camera.AddComponent<Camera>();
+        cam.clearFlags=CameraClearFlags.SolidColor;
+        cam.backgroundColor=Color.black;
+        camera.AddComponent<AudioListener>();
         var go=new GameObject("Ala Noctis");
         go.AddComponent<AlaRuntime>();
         EditorSceneManager.SaveScene(scene,ScenePath);
@@ -53,7 +59,7 @@ public static class AlaProject
     public static void BuildWindows()
     {
         if(!File.Exists("Assets/Resources/Ala/flow.json")) throw new System.Exception("Run Tools/import_godot.py first.");
-        if(!File.Exists(ScenePath)) CreateScene();
+        if(Application.isBatchMode || !File.Exists(ScenePath)) CreateScene();
         Directory.CreateDirectory("Builds/Windows");
         var report=BuildPipeline.BuildPlayer(new[]{ScenePath},"Builds/Windows/Ala-Noctis.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
         if(report.summary.result!=BuildResult.Succeeded) throw new System.Exception("Windows build: "+report.summary.result);

@@ -1,0 +1,54 @@
+name: Unity Windows x64
+on:
+  push:
+    branches: [port/unity]
+    paths: ['Unity/**', '.github/workflows/unity-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Unity activation configuration
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ] && { [ -z "$UNITY_SERIAL" ] || [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; }; then
+            echo "::error::Unity activation is not configured. Configure GameCI license secrets in repository settings."
+            exit 1
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r Unity/Tools/requirements.txt
+      - run: python Unity/Tools/import_godot.py
+      - name: Compile Unity Windows player
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          projectPath: Unity
+          unityVersion: '6000.7.0f1'
+          targetPlatform: StandaloneWindows64
+          buildMethod: AlaProject.BuildWindows
+          allowDirtyBuild: true
+      - name: Verify executable and player data
+        run: |
+          test -s Unity/Builds/Windows/Ala-Noctis.exe
+          test -s Unity/Builds/Windows/UnityPlayer.dll
+          test -d Unity/Builds/Windows/Ala-Noctis_Data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ala-Noctis-Unity-Windows-x64
+          path: Unity/Builds/Windows/
+          if-no-files-found: error
+          retention-days: 30
